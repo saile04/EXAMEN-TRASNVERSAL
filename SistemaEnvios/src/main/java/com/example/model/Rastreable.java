@@ -1,4 +1,4 @@
-package com.example.enviosBase;
+package com.example.model;
 
 public interface Rastreable {
 

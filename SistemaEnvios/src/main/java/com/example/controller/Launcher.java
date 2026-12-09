@@ -1,4 +1,4 @@
-package com.example.sistemaenvios;
+package com.example.controller;
 
 import javafx.application.Application;
 

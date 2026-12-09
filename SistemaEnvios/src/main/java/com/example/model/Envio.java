@@ -1,4 +1,4 @@
-package com.example.enviosBase;
+package com.example.model;
 
 public abstract class Envio implements Rastreable{
 

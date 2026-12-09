@@ -4,7 +4,7 @@
         <?import javafx.scene.layout.*?>
         <?import javafx.scene.text.*?>
 
-<AnchorPane prefHeight="550.0" prefWidth="820.0" style="-fx-background-color: #F4F6F9;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.sistemaenvios.MainController">
+<AnchorPane prefHeight="550.0" prefWidth="820.0" style="-fx-background-color: #F4F6F9;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.controller.MainController">
     <children>
         <MenuBar layoutY="0.0" prefHeight="28.0" prefWidth="820.0">
             <menus>
