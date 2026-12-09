@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+        <?import javafx.scene.control.*?>
+        <?import javafx.scene.layout.*?>
+        <?import javafx.scene.text.*?>
+
+<AnchorPane prefHeight="550.0" prefWidth="820.0" style="-fx-background-color: #F4F6F9;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.sistemaenvios.MainController">
+    <children>
+        <MenuBar layoutY="0.0" prefHeight="28.0" prefWidth="820.0">
+            <menus>
+                <Menu mnemonicParsing="false" text="Administrar">
+                    <items>
+                        <MenuItem fx:id="menuEnvios" mnemonicParsing="false" onAction="#abrirEnvios" text="Gestión de Envíos" />
+                        <MenuItem fx:id="menuClientes" mnemonicParsing="false" onAction="#abrirClientes" text="Gestión de Clientes" />
+                    </items>
+                </Menu>
+                <Menu mnemonicParsing="false" text="Salir">
+                    <items>
+                        <MenuItem fx:id="menuSalir" mnemonicParsing="false" onAction="#salirSistema" text="Cerrar Aplicación" />
+                    </items>
+                </Menu>
+            </menus>
+        </MenuBar>
+
+        <AnchorPane layoutY="28.0" prefHeight="95.0" prefWidth="820.0" style="-fx-background-color: #0F2942;">
+            <children>
+                <Label layoutX="32.0" layoutY="18.0" style="-fx-text-fill: white; -fx-font-weight: bold;" text="XPRESS - SISTEMA DE LOGÍSTICA Y ENVÍOS">
+                    <font>
+                        <Font size="22.0" />
+                    </font>
+                </Label>
+                <Label layoutX="32.0" layoutY="52.0" style="-fx-text-fill: #F97316; -fx-font-weight: bold;" text="Gestión de envíos nacionales e internacionales">
+                    <font>
+                        <Font size="15.0" />
+                    </font>
+                </Label>
+            </children>
+        </AnchorPane>
+
+        <Label layoutX="32.0" layoutY="155.0" style="-fx-font-weight: bold; -fx-text-fill: #0F2942;" text="Panel Principal">
+            <font>
+                <Font size="20.0" />
+            </font>
+        </Label>
+
+        <Label layoutX="32.0" layoutY="190.0" text="Seleccione una opción en el menú superior o utilice los accesos directos:">
+            <font>
+                <Font size="15.0" />
+            </font>
+        </Label>
+
+        <Button fx:id="btnIrEnvios" layoutX="32.0" layoutY="235.0" mnemonicParsing="false" onAction="#abrirEnvios" prefHeight="45.0" prefWidth="210.0" style="-fx-background-color: #E65100; -fx-text-fill: white; -fx-font-weight: bold;" text="GESTIÓN DE ENVÍOS">
+            <font>
+                <Font size="15.0" />
+            </font>
+        </Button>
+
+        <Button fx:id="btnIrClientes" layoutX="265.0" layoutY="235.0" mnemonicParsing="false" onAction="#abrirClientes" prefHeight="45.0" prefWidth="210.0" style="-fx-background-color: #0F2942; -fx-text-fill: white; -fx-font-weight: bold;" text="GESTIÓN DE CLIENTES">
+            <font>
+                <Font size="15.0" />
+            </font>
+        </Button>
+    </children>
+</AnchorPane>

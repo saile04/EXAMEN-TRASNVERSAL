@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<AnchorPane prefHeight="620.0" prefWidth="820.0" style="-fx-background-color: #F4F6F9;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.sistemaenvios.EnvioFormController">
+    <children>
+        <!-- Encabezado Corporativo Xpress -->
+        <AnchorPane layoutY="0.0" prefHeight="83.0" prefWidth="820.0" style="-fx-background-color: #0F2942;">
+            <children>
+                <Label layoutX="28.0" layoutY="14.0" style="-fx-text-fill: white; -fx-font-weight: bold;" text="ADMINISTRACIÓN DE ENVÍOS - XPRESS">
+                    <font>
+                        <Font size="20.0" />
+                    </font>
+                </Label>
+                <Label layoutX="28.0" layoutY="44.0" style="-fx-text-fill: #F97316; -fx-font-weight: bold;" text="Registro, cálculo de tarifas, rastreo y control de estados">
+                    <font>
+                        <Font size="15.0" />
+                    </font>
+                </Label>
+            </children>
+        </AnchorPane>
+
+        <Label layoutX="28.0" layoutY="96.0" style="-fx-font-weight: bold; -fx-text-fill: #0F2942;" text="Formulario de Envío">
+            <font>
+                <Font size="18.0" />
+            </font>
+        </Label>
+
+        <!-- Fila 1: Código y Tipo de Envío -->
+        <Label layoutX="28.0" layoutY="132.0" style="-fx-font-weight: bold;" text="Código:">
+            <font>
+                <Font size="15.0" />
+            </font>
+        </Label>
+        <TextField fx:id="txtCodigo" layoutX="145.0" layoutY="130.0" prefHeight="25.0" prefWidth="190.0" promptText="Ej: RM4421 o ARG5526" />
+
+        <Label layoutX="375.0" layoutY="132.0" style="-fx-font-weight: bold;" text="Tipo Envío:">
+            <font>
+                <Font size="15.0" />
+            </font>
+        </Label>
+        <ComboBox fx:id="cmbTipoEnvio" layoutX="505.0" layoutY="130.0" prefHeight="25.0" prefWidth="280.0" promptText="Seleccione tipo..." />
+
+        <!-- Fila 2: RUT Destinatario y Peso -->
+        <Label layoutX="28.0" layoutY="168.0" style="-fx-font-weight: bold;" text="RUT Cliente:">
+            <font>
+                <Font size="15.0" />
+            </font>
+        </Label>
+        <TextField fx:id="txtRutDestinatario" layoutX="145.0" layoutY="166.0" prefHeight="25.0" prefWidth="190.0" promptText="Ej: 22390111-K" />
+
+        <Label layoutX="375.0" layoutY="168.0" style="-fx-font-weight: bold;" text="Peso (kg):">
+            <font>
+                <Font size="15.0" />
+            </font>
+        </Label>
+        <TextField fx:id="txtPeso" layoutX="505.0" layoutY="166.0" prefHeight="25.0" prefWidth="110.0" promptText="1 a 500" />
+
+        <Label fx:id="lblCostoEstimado" layoutX="630.0" layoutY="168.0" style="-fx-font-weight: bold; -fx-text-fill: #E65100;" text="Costo: $0">
+            <font>
+                <Font size="15.0" />
+            </font>
+        </Label>
+
+        <!-- Fila 3: Destino (Región o País) y Servicio/Modo -->
+        <Label layoutX="28.0" layoutY="204.0" style="-fx-font-weight: bold;" text="Destino:">
+            <font>
+                <Font size="15.0" />
+            </font>
+        </Label>
+        <ComboBox fx:id="cmbDestino" layoutX="145.0" layoutY="202.0" prefHeight="25.0" prefWidth="190.0" promptText="Región / País..." />
+
+        <Label layoutX="375.0" layoutY="204.0" style="-fx-font-weight: bold;" text="Servicio/Modo:">
+            <font>
+                <Font size="15.0" />
+            </font>
+        </Label>
+        <ComboBox fx:id="cmbServicioModo" layoutX="505.0" layoutY="202.0" prefHeight="25.0" prefWidth="280.0" promptText="Estándar / Exprés / Aéreo / Marítimo" />
+
+        <!-- Botones de Acción (Mismo patrón de tu clase) -->
+        <Button fx:id="btnCrear" layoutX="28.0" layoutY="250.0" mnemonicParsing="false" prefHeight="35.0" prefWidth="115.0" style="-fx-background-color: GREEN; -fx-text-fill: white; -fx-font-weight: bold;" text="REGISTRAR">
+            <font>
+                <Font size="14.0" />
+            </font>
+        </Button>
+        <Button fx:id="btnAvanzarEstado" layoutX="155.0" layoutY="250.0" mnemonicParsing="false" prefHeight="35.0" prefWidth="150.0" style="-fx-background-color: #E65100; -fx-text-fill: white; -fx-font-weight: bold;" text="AVANZAR ESTADO">
+            <font>
+                <Font size="14.0" />
+            </font>
+        </Button>
+        <Button fx:id="btnRastrear" layoutX="317.0" layoutY="250.0" mnemonicParsing="false" prefHeight="35.0" prefWidth="125.0" style="-fx-background-color: #1E90FF; -fx-text-fill: white; -fx-font-weight: bold;" text="VER ESTADO">
+            <font>
+                <Font size="14.0" />
+            </font>
+        </Button>
+        <Button fx:id="btnEliminar" layoutX="454.0" layoutY="250.0" mnemonicParsing="false" prefHeight="35.0" prefWidth="105.0" style="-fx-background-color: RED; -fx-text-fill: white; -fx-font-weight: bold;" text="ELIMINAR">
+            <font>
+                <Font size="14.0" />
+            </font>
+        </Button>
+
+        <TextField fx:id="txtBuscar" layoutX="575.0" layoutY="250.0" prefHeight="35.0" prefWidth="115.0" promptText="Código..." />
+        <Button fx:id="btnBuscar" layoutX="698.0" layoutY="250.0" mnemonicParsing="false" prefHeight="35.0" prefWidth="90.0" style="-fx-background-color: #0F2942; -fx-text-fill: white; -fx-font-weight: bold;" text="BUSCAR">
+            <font>
+                <Font size="14.0" />
+            </font>
+        </Button>
+
+        <!-- Tabla de Envíos Registrados -->
+        <Label layoutX="28.0" layoutY="305.0" style="-fx-font-weight: bold; -fx-text-fill: #0F2942;" text="Envíos Registrados">
+            <font>
+                <Font size="18.0" />
+            </font>
+        </Label>
+        <TableView fx:id="tblEnvios" layoutX="28.0" layoutY="335.0" prefHeight="260.0" prefWidth="762.0">
+            <columns>
+                <TableColumn fx:id="colCodigo" prefWidth="90.0" text="CÓDIGO" />
+                <TableColumn fx:id="colTipo" prefWidth="105.0" text="TIPO" />
+                <TableColumn fx:id="colRut" prefWidth="105.0" text="RUT CLIENTE" />
+                <TableColumn fx:id="colDestino" prefWidth="125.0" text="DESTINO" />
+                <TableColumn fx:id="colServicio" prefWidth="105.0" text="SERVICIO/MODO" />
+                <TableColumn fx:id="colCosto" prefWidth="100.0" text="COSTO ($)" />
+                <TableColumn fx:id="colEstado" prefWidth="130.0" text="ESTADO" />
+            </columns>
+        </TableView>
+    </children>
+</AnchorPane>
