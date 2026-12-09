@@ -49,6 +49,7 @@ public abstract class Envio implements Rastreable{
     
     // metodos abstractos
     public abstract double calcularcosto();
+    public abstract void actualizarEstado();
     public abstract void mostrarDatos();
     
     

@@ -36,6 +36,7 @@ public class EnvioNacional extends Envio{
         return peso * 1500;
     }
 
+
     @Override
     public void mostrarEstado() {
         System.out.println("Estado del envio: En Preparación");

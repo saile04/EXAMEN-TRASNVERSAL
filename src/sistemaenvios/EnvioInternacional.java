@@ -2,16 +2,18 @@ package sistemaenvios;
 
 public class EnvioInternacional extends Envio{
     
-    //Atributyos
+    //Atributos
     private String paisDestino;
+    private int modoEnvio;
     
     //constructores
     public EnvioInternacional() {
     }
 
-    public EnvioInternacional(String paisDestino, String codigo, String destinatario, double peso) {
+    public EnvioInternacional(String paisDestino, int modoEnvio, String codigo, String destinatario, double peso) {
         super(codigo, destinatario, peso);
         this.paisDestino = paisDestino;
+        this.modoEnvio = modoEnvio;
     }
     
     // Getters and Setters
@@ -23,12 +25,14 @@ public class EnvioInternacional extends Envio{
         this.paisDestino = paisDestino;
     }
 
+    public int getModoEnvio() { return modoEnvio; }
 
-    
+    public void setModoEnvio(int modoEnvio) { this.modoEnvio = modoEnvio; }
+
     //toString
     @Override
     public String toString() {
-        return "EnvioInternacional{" + "paisDestino=" + paisDestino + '}';
+        return "EnvioInternacional{" + "paisDestino=" + paisDestino + "modoEnvio=" + modoEnvio + '}';
     }
     
     // metodoAbstract
