@@ -22,10 +22,16 @@ public class MainController {
             stage.sizeToScene();
             stage.show();
         } catch (IOException e) {
-            e.printStackTrace();
+            System.out.println("Error al abrir la ventana de envíos: " + e.getMessage());
         }
     }
 
-    @FXML public void abrirClientes() {}
-    @FXML public void salirSistema() { System.exit(0); }
+    @FXML
+    public void abrirClientes() {
+    }
+
+    @FXML
+    public void salirSistema() {
+        System.exit(0);
+    }
 }
