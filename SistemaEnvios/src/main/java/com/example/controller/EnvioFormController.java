@@ -1,45 +1,85 @@
 package com.example.controller;
 
+import com.example.dao.EnvioDAO;
+import com.example.model.EnvioInternacional;
+import com.example.model.EnvioNacional;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.AnchorPane;
 
 public class EnvioFormController {
 
-    @FXML private TextField txtCodigo, txtRutDestinatario, txtPeso, txtBuscar;
-    @FXML private ComboBox<String> cmbTipoEnvio, cmbRegion, cmbTipoServicio, cmbPais, cmbModoEnvio;
-    @FXML private AnchorPane panelNacional, panelInternacional;
-    @FXML private Label lblCostoEstimado;
-    @FXML private Button btnCrear, btnAvanzarEstado, btnRastrear, btnEliminar, btnBuscar;
-    @FXML private TableView<?> tblEnvios;
-    @FXML private TableColumn<?, ?> colCodigo, colTipo, colRut, colDestino, colServicio, colCosto, colEstado;
+    private final EnvioDAO dao = null;
+
+    @FXML
+    private TextField txtCodigo, txtRutDestinatario, txtPeso, txtBuscar;
+    @FXML
+    private ComboBox<String> cmbTipoEnvio, cmbRegion, cmbTipoServicio, cmbPais, cmbModoEnvio;
+    @FXML
+    private AnchorPane panelNacional, panelInternacional;
+    @FXML
+    private Label lblCostoEstimado;
+    @FXML
+    private Button btnCrear, btnAvanzarEstado, btnRastrear, btnEliminar, btnBuscar;
+    @FXML
+    private TableView<?> tblEnvios;
+    @FXML
+    private TableColumn<?, ?> colCodigo, colTipo, colRut, colDestino, colServicio, colCosto, colEstado;
 
     @FXML
     public void initialize() {
-        cmbTipoEnvio.getItems().addAll("Envío Nacional", "Envío Internacional");
 
-        cmbRegion.getItems().addAll(
-                "tusca-chetes", "xi-yan", "tupoto",
-                "Puente asalto"
-        );
-        cmbTipoServicio.getItems().addAll("Estándar", "Exprés");
+        // Cargar ComboBox con los tipos disponibles
+        cmbTipoEnvio.getItems().addAll(EnvioNacional.TIPO, EnvioInternacional.TIPO);
+        cmbTipoEnvio.valueProperty().addListener((obs, anterior, actual) -> habilitarCamposPorTipo());
 
-        cmbPais.getItems().addAll(
-                "Argentina", "Perú", "Bolivia", "Chile"
-        );
-        cmbModoEnvio.getItems().addAll("Aéreo", "Marítimo");
+        // colEstado;
+
+        // Configurar columnas del TableView
+        colCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
+        colTipo.setCellValueFactory(new PropertyValueFactory<>("tipo"));
+        colRut.setCellValueFactory(new PropertyValueFactory<>("rut"));
+        colDestino.setCellValueFactory(new PropertyValueFactory<>("destino"));
+        colServicio.setCellValueFactory(new PropertyValueFactory<>("servicio"));
+        // El costo es un cálculo (no un atributo): se muestra con formato $xx.xxx
+        colCosto.setCellValueFactory(c ->
+                new SimpleStringProperty(formatearPesos(c.getValue().calcularPrecioVenta())));
+        tblEnvios.setPlaceholder(new Label("No hay envios para mostrar."));
+
+        // Al seleccionar una fila, sus datos pasan al formulario
+        tblEnvios.getSelectionModel().selectedItemProperty().addListener((obs, anterior, actual) -> {
+            if (actual != null) {
+                mostrarEnFormulario(actual);
+            }
+        });
+
+        // Asignar metodo a los botones
+        btnCrear.setOnAction(event -> guardarPlanta());
+        btnAvanzarEstado.setOnAction(event -> modificarPlanta());
+        btnRastrear.setOnAction(event -> eliminarEnvio());
+        btnLimpiar.setOnAction(event -> {
+            limpiarCampos();
+            mostrarInfo("Formulario listo para registrar una nueva planta.");
+        });
+
+        limpiarCampos();
+        // Cargar plantas desde la base de datos
+        listarEnvios();
+
     }
 
     @FXML
     public void seleccionarTipoEnvio() {
         String seleccion = cmbTipoEnvio.getValue();
 
-        if ("Envío Nacional".equals(seleccion)) {
+        if ("EnvioNacional".equals(seleccion)) {
             panelNacional.setDisable(false);
             panelInternacional.setDisable(true);
             cmbPais.getSelectionModel().clearSelection();
             cmbModoEnvio.getSelectionModel().clearSelection();
-        } else if ("Envío Internacional".equals(seleccion)) {
+        } else if ("EnvioInternacional".equals(seleccion)) {
             panelInternacional.setDisable(false);
             panelNacional.setDisable(true);
             cmbRegion.getSelectionModel().clearSelection();

@@ -48,6 +48,10 @@ public abstract class Envio implements Rastreable{
     }
 
     // metodos abstractos
+
+    /** @return tipo: "Nacional" o "Internacional". */
+    public abstract String getTipo();
+
     public abstract double calcularcosto();
     public abstract void mostrarDatos();
 

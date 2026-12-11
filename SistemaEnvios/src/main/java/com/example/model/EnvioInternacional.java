@@ -2,6 +2,8 @@ package com.example.model;
 
 public class EnvioInternacional extends Envio{
 
+    public static final String TIPO = "Nacional";
+
     //Atributos
     private String paisDestino;
     private int modoEnvio;
@@ -36,6 +38,11 @@ public class EnvioInternacional extends Envio{
     }
 
     // metodoAbstract
+
+    @Override
+    public String getTipo() {
+        return TIPO;
+    }
 
     @Override
     public double calcularcosto() {
