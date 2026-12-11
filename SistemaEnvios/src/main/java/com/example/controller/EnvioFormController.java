@@ -22,11 +22,12 @@ public class EnvioFormController {
     @FXML
     private Label lblCostoEstimado;
     @FXML
-    private Button btnCrear, btnAvanzarEstado, btnRastrear, btnEliminar, btnBuscar;
+    private Button btnCrear, btnAvanzarEstado, btnRastrear, btnEliminar, btnBuscar, btnModificar, btnLimpiar;
     @FXML
     private TableView<?> tblEnvios;
     @FXML
     private TableColumn<?, ?> colCodigo, colTipo, colRut, colDestino, colServicio, colCosto, colEstado;
+
 
     @FXML
     public void initialize() {
@@ -85,5 +86,26 @@ public class EnvioFormController {
             cmbRegion.getSelectionModel().clearSelection();
             cmbTipoServicio.getSelectionModel().clearSelection();
         }
+    }
+
+    @FXML
+    public void modificarEnvio() {
+        // para modificar
+    }
+
+    @FXML
+    public void limpiarCampos() {
+        txtCodigo.clear();
+        txtRutDestinatario.clear();
+        txtPeso.clear();
+        txtBuscar.clear();
+        lblCostoEstimado.setText("Costo: $0");
+        cmbTipoEnvio.getSelectionModel().clearSelection();
+        cmbRegion.getSelectionModel().clearSelection();
+        cmbTipoServicio.getSelectionModel().clearSelection();
+        cmbPais.getSelectionModel().clearSelection();
+        cmbModoEnvio.getSelectionModel().clearSelection();
+        panelNacional.setDisable(true);
+        panelInternacional.setDisable(true);
     }
 }
