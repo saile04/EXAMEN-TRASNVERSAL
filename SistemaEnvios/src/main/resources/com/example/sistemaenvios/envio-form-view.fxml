@@ -4,7 +4,7 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
 
-<AnchorPane prefHeight="660.0" prefWidth="820.0" style="-fx-background-color: #F4F6F9;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.sistemaenvios.EnvioFormController">
+<AnchorPane prefHeight="660.0" prefWidth="820.0" style="-fx-background-color: #F4F6F9;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.controller.EnvioFormController">
     <children>
         <!-- Encabezado Corporativo Xpress -->
         <AnchorPane layoutY="0.0" prefHeight="83.0" prefWidth="820.0" style="-fx-background-color: #0F2942;">

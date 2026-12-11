@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-        <?import javafx.scene.control.*?>
-        <?import javafx.scene.layout.*?>
-        <?import javafx.scene.text.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
 
-<AnchorPane prefHeight="550.0" prefWidth="820.0" style="-fx-background-color: #F4F6F9;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.controller.MainController">
+<AnchorPane prefHeight="550.0" prefWidth="820.0" style="-fx-background-color: #F4F6F9;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.sistemaenvios.MainController">
     <children>
-        <MenuBar layoutY="0.0" prefHeight="28.0" prefWidth="820.0">
+        <MenuBar layoutX="0.0" layoutY="0.0" prefHeight="28.0" prefWidth="820.0">
             <menus>
                 <Menu mnemonicParsing="false" text="Administrar">
                     <items>
-                        <MenuItem fx:id="menuEnvios" mnemonicParsing="false" onAction="#abrirEnvios" text="Gestión de Envíos" />
-                        <MenuItem fx:id="menuClientes" mnemonicParsing="false" onAction="#abrirClientes" text="Gestión de Clientes" />
+                        <MenuItem fx:id="menuEnvios" mnemonicParsing="false" onAction="#abrirEnvios" text="Administrar Envíos" />
+                        <MenuItem fx:id="menuClientes" mnemonicParsing="false" onAction="#abrirClientes" text="Administrar Clientes" />
                     </items>
                 </Menu>
                 <Menu mnemonicParsing="false" text="Salir">
                     <items>
-                        <MenuItem fx:id="menuSalir" mnemonicParsing="false" onAction="#salirSistema" text="Cerrar Aplicación" />
+                        <MenuItem fx:id="menuSalir" mnemonicParsing="false" onAction="#salirSistema" text="Cerrar Sesión" />
                     </items>
                 </Menu>
             </menus>
