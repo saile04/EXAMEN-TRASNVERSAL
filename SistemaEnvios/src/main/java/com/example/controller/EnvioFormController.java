@@ -182,13 +182,13 @@ public class EnvioFormController {
             throw new IllegalArgumentException("Seleccione el tipo de envío.");
         }
         String codigo = txtCodigo.getText();
-        int edadMeses = spnEdadMeses.getValue();
-        double alturaCm = leerDecimal(txtAlturaCm.getText(), "Altura debe ser un número (use punto o coma decimal).");
+        String destinatario = txtRutDestinatario.getText();
+        double peso = leerDecimal(txtPeso.getText(), "Peso debe ser un número (use punto o coma decimal).");
 
         if (EnvioNacional.TIPO.equals(tipo)) {
-            return new EnvioNacional(nombre, edadMeses, alturaCm, txtMaceta.getText(), chkNecesitaSombra.isSelected(), chkEnvoltorioRegalo.isSelected());
+            return new EnvioNacional(codigo, destinatario, peso, txtMaceta.getText(), chkNecesitaSombra.isSelected(), chkEnvoltorioRegalo.isSelected());
         }
-        return new EnvioInternacional(nombre, edadMeses, alturaCm, chkResisteHeladas.isSelected());
+        return new EnvioInternacional(codigo, destinatario, peso, chkResisteHeladas.isSelected());
     }
 
     private void mostrarEnFormulario(Envio envio) {
@@ -197,7 +197,7 @@ public class EnvioFormController {
         txtCodigo.setText(envio.getCodigo());
         spnEdadMeses.getValueFactory().setValue(planta.getEdadMeses());
         txtAlturaCm.setText(String.valueOf(planta.getAlturaCm()));
-        if (planta instanceof PlantaInterior plantaInterior) {
+        if (envio instanceof EnvioNacional envioNacional) {
             txtMaceta.setText(plantaInterior.getMaceta());
             chkNecesitaSombra.setSelected(plantaInterior.isNecesitaSombra());
             chkEnvoltorioRegalo.setSelected(plantaInterior.isEnvoltorioRegalo());

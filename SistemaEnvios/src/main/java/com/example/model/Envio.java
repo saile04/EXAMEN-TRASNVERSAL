@@ -17,9 +17,6 @@ public abstract class Envio implements Rastreable{
     }
 
     // getters and setters
-    public int getCodigo() {
-        return codigo;
-    }
 
     public void setCodigo(String codigo) {
         this.codigo = codigo;

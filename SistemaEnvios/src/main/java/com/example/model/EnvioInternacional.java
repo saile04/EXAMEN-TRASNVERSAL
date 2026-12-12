@@ -2,17 +2,17 @@ package com.example.model;
 
 public class EnvioInternacional extends Envio{
 
-    public static final String TIPO = "Nacional";
+    public static final String TIPO = "Internacional";
 
     //Atributos
     private String paisDestino;
-    private int modoEnvio;
+    private boolean modoEnvio;
 
     //constructores
     public EnvioInternacional() {
     }
 
-    public EnvioInternacional(String paisDestino, int modoEnvio, String codigo, String destinatario, double peso) {
+    public EnvioInternacional(String paisDestino, boolean modoEnvio, String codigo, String destinatario, double peso) {
         super(codigo, destinatario, peso);
         this.paisDestino = paisDestino;
         this.modoEnvio = modoEnvio;
@@ -27,9 +27,9 @@ public class EnvioInternacional extends Envio{
         this.paisDestino = paisDestino;
     }
 
-    public int getModoEnvio() { return modoEnvio; }
+    public boolean getModoEnvio() { return modoEnvio; }
 
-    public void setModoEnvio(int modoEnvio) { this.modoEnvio = modoEnvio; }
+    public void setModoEnvio(boolean modoEnvio) { this.modoEnvio = modoEnvio; }
 
     //toString
     @Override
@@ -51,7 +51,7 @@ public class EnvioInternacional extends Envio{
 
     @Override
     public void mostrarEstado() {
-        System.out.println("Estado del envio: En Ruta");
+        System.out.println("Estado del envio: Registrado");
     }
 
     @Override
@@ -59,8 +59,10 @@ public class EnvioInternacional extends Envio{
         System.out.println("Codigo: " + codigo);
         System.out.println("Destinatario: " + destinatario);
         System.out.println("Peso: " + peso);
-        System.out.println("Tipo de envio: Internacional");
+        System.out.println("Tipo de envio: " + TIPO);
         System.out.println("Destino: " + paisDestino);
+        // SI EL MODO DE ENVIO ES VERDADERO ENTONCES ES AEREO, DE LO CONTRARIO ES MARITIMO.
+        System.out.println("Modo de envío: " +  (modoEnvio ? "Aereo":"Maritimo"));
         System.out.println("Costo total: " + calcularcosto());
         mostrarEstado();
     }
