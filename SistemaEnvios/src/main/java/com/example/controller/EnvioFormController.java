@@ -1,17 +1,25 @@
 package com.example.controller;
 
+import com.example.bbdd.PersistenciaException;
 import com.example.dao.EnvioDAO;
+import com.example.model.Envio;
 import com.example.model.EnvioInternacional;
 import com.example.model.EnvioNacional;
 import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.AnchorPane;
 
+import java.util.Locale;
+import java.util.Optional;
+
 public class EnvioFormController {
 
     private final EnvioDAO dao = null;
+    private static final Locale LOCALE_CL = Locale.forLanguageTag("es-CL");
 
     @FXML
     private TextField txtCodigo, txtRutDestinatario, txtPeso, txtBuscar;
@@ -46,7 +54,7 @@ public class EnvioFormController {
         colServicio.setCellValueFactory(new PropertyValueFactory<>("servicio"));
         // El costo es un cálculo (no un atributo): se muestra con formato $xx.xxx
         colCosto.setCellValueFactory(c ->
-                new SimpleStringProperty(formatearPesos(c.getValue().calcularPrecioVenta())));
+                new SimpleStringProperty(formatearPesos(c.getValue().calcularcosto())));
         tblEnvios.setPlaceholder(new Label("No hay envios para mostrar."));
 
         // Al seleccionar una fila, sus datos pasan al formulario
@@ -57,12 +65,12 @@ public class EnvioFormController {
         });
 
         // Asignar metodo a los botones
-        btnCrear.setOnAction(event -> guardarPlanta());
-        btnAvanzarEstado.setOnAction(event -> modificarPlanta());
+        btnCrear.setOnAction(event -> guardarEnvio());
+        btnAvanzarEstado.setOnAction(event -> modificarEnvio());
         btnRastrear.setOnAction(event -> eliminarEnvio());
         btnLimpiar.setOnAction(event -> {
             limpiarCampos();
-            mostrarInfo("Formulario listo para registrar una nueva planta.");
+            mostrarInfo("Formulario listo para registrar un nuevo envio.");
         });
 
         limpiarCampos();
@@ -71,8 +79,135 @@ public class EnvioFormController {
 
     }
 
-    @FXML
-    public void seleccionarTipoEnvio() {
+    // *****************************
+
+    private void guardarEnvio() {
+        if (!hayDao()) {
+            return;
+        }
+        if (tblEnvios.getSelectionModel().getSelectedItem() != null) {
+            mostrarError("Hay un envío seleccionada: presione LIMPIAR para registrar uno nuevo o EDITAR para guardar cambios.");
+            return;
+        }
+        try {
+            Envio envio = crearDesdeFormulario();
+            dao.insertar(envio);
+            listarEnvios(); // Se actualiza la tabla
+            limpiarCampos();
+            mostrarExito(describir(envio) + " registrado correctamente.");
+        } catch (IllegalArgumentException | PersistenciaException e) {
+            mostrarError(e.getMessage());
+        }
+    }
+
+    private void modificarEnvio() {
+        if (!hayDao()) {
+            return;
+        }
+        Envio seleccionado = tblEnvios.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            mostrarError("Seleccione un envio de la tabla para editar.");
+            return;
+        }
+        try {
+            Envio envio = crearDesdeFormulario();
+            envio.setCodigo(seleccionado.getCodigo()); // se edita el registro con ese id
+            dao.actualizar(envio);
+            listarEnvios();
+            limpiarCampos();
+            mostrarExito(describir(envio) + " actualizada correctamente. Nuevo valor: "
+                    + formatearPesos(envio.calcularcosto()) + ".");
+        } catch (IllegalArgumentException | PersistenciaException e) {
+            mostrarError(e.getMessage());
+        }
+    }
+
+    private void eliminarEnvio() {
+        if (!hayDao()) {
+            return;
+        }
+        Envio seleccionado = tblEnvios.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            mostrarError("Seleccione un envio de la tabla para eliminar.");
+            return;
+        }
+
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmacion.setTitle("Confirmar eliminación");
+        confirmacion.setHeaderText("¿Desea eliminar " + describir(seleccionado) + "?");
+        confirmacion.setContentText("ID: " + seleccionado.getCodigo());
+        Optional<ButtonType> respuesta = confirmacion.showAndWait();
+        if (respuesta.isEmpty() || respuesta.get() != ButtonType.OK) {
+            return;
+        }
+
+        try {
+            dao.eliminar(seleccionado.getCodigo());
+            listarEnvios();
+            limpiarCampos();
+            mostrarExito(describir(seleccionado) + " eliminado correctamente.");
+        } catch (PersistenciaException e) {
+            mostrarError(e.getMessage());
+        }
+    }
+
+    // ---------------------------------------------------------------- apoyo
+
+    /** Vuelve a leer todas las plantas desde la base de datos y las muestra en la tabla. */
+    private void listarEnvios() {
+        if (!hayDao()) {
+            tblEnvios.getItems().clear();
+            return;
+        }
+        try {
+            ObservableList<Envio> lista = FXCollections.observableArrayList(dao.obtenerTodos());
+            tblEnvios.setItems(lista);
+        } catch (PersistenciaException e) {
+            tblEnvios.getItems().clear();
+            mostrarError("Error al leer la información: " + e.getMessage());
+        }
+    }
+
+    private boolean hayDao() {
+        if (dao == null) {
+            mostrarError("Aún no hay una implementación de PlantaDAO asignada en PlantasController.");
+            return false;
+        }
+        return true;
+    }
+
+    private Envio crearDesdeFormulario() {
+        String tipo = cmbTipoEnvio.getValue();
+        if (tipo == null) {
+            throw new IllegalArgumentException("Seleccione el tipo de envío.");
+        }
+        String codigo = txtCodigo.getText();
+        int edadMeses = spnEdadMeses.getValue();
+        double alturaCm = leerDecimal(txtAlturaCm.getText(), "Altura debe ser un número (use punto o coma decimal).");
+
+        if (EnvioNacional.TIPO.equals(tipo)) {
+            return new EnvioNacional(nombre, edadMeses, alturaCm, txtMaceta.getText(), chkNecesitaSombra.isSelected(), chkEnvoltorioRegalo.isSelected());
+        }
+        return new EnvioInternacional(nombre, edadMeses, alturaCm, chkResisteHeladas.isSelected());
+    }
+
+    private void mostrarEnFormulario(Envio envio) {
+        cmbTipoEnvio.setValue(envio.getTipo());
+        cmbTipoEnvio.setDisable(true); // el tipo no se cambia al editar
+        txtCodigo.setText(envio.getCodigo());
+        spnEdadMeses.getValueFactory().setValue(planta.getEdadMeses());
+        txtAlturaCm.setText(String.valueOf(planta.getAlturaCm()));
+        if (planta instanceof PlantaInterior plantaInterior) {
+            txtMaceta.setText(plantaInterior.getMaceta());
+            chkNecesitaSombra.setSelected(plantaInterior.isNecesitaSombra());
+            chkEnvoltorioRegalo.setSelected(plantaInterior.isEnvoltorioRegalo());
+        } else if (planta instanceof PlantaExterior plantaExterior) {
+            chkResisteHeladas.setSelected(plantaExterior.isResisteHeladas());
+        }
+        mostrarInfo("Editando " + describir(envio) + ". Modifique los datos y presione EDITAR.");
+    }
+
+    private void habilitarCamposPorTipo() {
         String seleccion = cmbTipoEnvio.getValue();
 
         if ("EnvioNacional".equals(seleccion)) {
@@ -88,12 +223,6 @@ public class EnvioFormController {
         }
     }
 
-    @FXML
-    public void modificarEnvio() {
-        // para modificar
-    }
-
-    @FXML
     public void limpiarCampos() {
         txtCodigo.clear();
         txtRutDestinatario.clear();
@@ -108,4 +237,41 @@ public class EnvioFormController {
         panelNacional.setDisable(true);
         panelInternacional.setDisable(true);
     }
+
+    private double leerDecimal(String texto, String mensajeError) {
+        try {
+            return Double.parseDouble(texto.trim().replace(',', '.'));
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(mensajeError);
+        }
+    }
+
+    private String describir(Envio envio) {
+        return envio.getCodigo() + " (" + envio.getTipo() + ")";
+    }
+
+    private String formatearPesos(double valor) {
+        return String.format(LOCALE_CL, "$%,.0f", valor);
+    }
+
+    private void mostrarExito(String mensaje) {
+        mostrarMensaje(mensaje, "#eef5ec", "#a9cfa1", "#1e4620");
+    }
+
+    private void mostrarInfo(String mensaje) {
+        mostrarMensaje(mensaje, "#eef3f8", "#a8c1d9", "#1f3a56");
+    }
+
+    private void mostrarError(String mensaje) {
+        mostrarMensaje(mensaje, "#fbeeee", "#e0a3a3", "#8a1f1f");
+    }
+
+    private void mostrarMensaje(String mensaje, String fondo, String borde, String texto) {
+        lblMensaje.setStyle("-fx-padding: 8 10 8 10; -fx-background-color: " + fondo
+                + "; -fx-border-color: " + borde + "; -fx-text-fill: " + texto + ";");
+        lblMensaje.setText(mensaje);
+    }
+}
+
+
 }
