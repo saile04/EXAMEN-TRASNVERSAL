@@ -20,7 +20,6 @@ module com.example.sistemaenvios {
 
     opens com.example.model to javafx.base;
 
-    //exports com.example.controller;
     exports com.example.sistemaenvios;
     exports com.example.controller;
 

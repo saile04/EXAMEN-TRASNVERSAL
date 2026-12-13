@@ -2,6 +2,7 @@ package com.example.controller;
 
 import com.example.bbdd.PersistenciaException;
 import com.example.dao.EnvioDAO;
+import com.example.dao.EnvioDAOImpl;
 import com.example.model.Envio;
 import com.example.model.EnvioInternacional;
 import com.example.model.EnvioNacional;
@@ -19,7 +20,7 @@ import java.util.Optional;
 
 public class EnvioFormController {
 
-    private final EnvioDAO dao = null;
+    private final EnvioDAO dao = new EnvioDAOImpl();
     private static final Locale LOCALE_CL = Locale.forLanguageTag("es-CL");
 
     @FXML
@@ -78,7 +79,7 @@ public class EnvioFormController {
         });
 
         limpiarCampos();
-        // Cargar plantas desde la base de datos
+        // Cargar envios desde la base de datos
         listarEnvios();
 
     }
@@ -90,7 +91,7 @@ public class EnvioFormController {
             return;
         }
         if (tblEnvios.getSelectionModel().getSelectedItem() != null) {
-            mostrarError("Hay un envío seleccionada: presione LIMPIAR para registrar uno nuevo o EDITAR para guardar cambios.");
+            mostrarError("Hay un envío seleccionado: presione LIMPIAR para registrar uno nuevo o EDITAR para guardar cambios.");
             return;
         }
         try {
