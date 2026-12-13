@@ -3,17 +3,19 @@ package com.example.model;
 public abstract class Envio implements Rastreable{
 
     // atributos
-    protected String codigo, destinatario;
+    protected String codigo, destinatario, estado;
     protected double peso;
 
     // Constructores
     public Envio() {
+        this.estado = "Registrado";
     }
 
     public Envio(String codigo, String destinatario, double peso) {
         this.codigo = codigo;
         this.destinatario = destinatario;
         this.peso = peso;
+        this.estado = "Registrado";
     }
 
     // getters and setters
@@ -36,6 +38,18 @@ public abstract class Envio implements Rastreable{
 
     public void setPeso(double peso) {
         this.peso = peso;
+    }
+
+    public String getCodigo() {
+        return codigo;
+    }
+
+    public String getEstado() {
+        return estado;
+    }
+
+    public void setEstado(String estado) {
+        this.estado = estado;
     }
 
     //toString

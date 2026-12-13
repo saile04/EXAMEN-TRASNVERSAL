@@ -13,6 +13,7 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.AnchorPane;
 
+import java.time.LocalDate;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -22,9 +23,9 @@ public class EnvioFormController {
     private static final Locale LOCALE_CL = Locale.forLanguageTag("es-CL");
 
     @FXML
-    private TextField txtCodigo, txtRutDestinatario, txtPeso, txtBuscar;
+    private TextField txtCodigo, txtRutDestinatario, txtPeso, txtBuscar, txtRegion, txtPais;
     @FXML
-    private ComboBox<String> cmbTipoEnvio, cmbRegion, cmbTipoServicio, cmbPais, cmbModoEnvio;
+    private ComboBox<String> cmbTipoEnvio, cmbTipoServicio, cmbModoEnvio;
     @FXML
     private AnchorPane panelNacional, panelInternacional;
     @FXML
@@ -32,7 +33,7 @@ public class EnvioFormController {
     @FXML
     private Button btnCrear, btnAvanzarEstado, btnRastrear, btnEliminar, btnBuscar, btnModificar, btnLimpiar;
     @FXML
-    private TableView<?> tblEnvios;
+    private TableView<Envio> tblEnvios;
     @FXML
     private TableColumn<?, ?> colCodigo, colTipo, colRut, colDestino, colServicio, colCosto, colEstado;
 
@@ -66,7 +67,7 @@ public class EnvioFormController {
 
         // Asignar metodo a los botones
         btnCrear.setOnAction(event -> guardarEnvio());
-        btnAvanzarEstado.setOnAction(event -> modificarEnvio());
+        btnAvanzarEstado.setOnAction(event -> avanzarEstado());
         btnRastrear.setOnAction(event -> eliminarEnvio());
         btnLimpiar.setOnAction(event -> {
             limpiarCampos();
@@ -95,28 +96,6 @@ public class EnvioFormController {
             listarEnvios(); // Se actualiza la tabla
             limpiarCampos();
             mostrarExito(describir(envio) + " registrado correctamente.");
-        } catch (IllegalArgumentException | PersistenciaException e) {
-            mostrarError(e.getMessage());
-        }
-    }
-
-    private void modificarEnvio() {
-        if (!hayDao()) {
-            return;
-        }
-        Envio seleccionado = tblEnvios.getSelectionModel().getSelectedItem();
-        if (seleccionado == null) {
-            mostrarError("Seleccione un envio de la tabla para editar.");
-            return;
-        }
-        try {
-            Envio envio = crearDesdeFormulario();
-            envio.setCodigo(seleccionado.getCodigo()); // se edita el registro con ese id
-            dao.actualizar(envio);
-            listarEnvios();
-            limpiarCampos();
-            mostrarExito(describir(envio) + " actualizada correctamente. Nuevo valor: "
-                    + formatearPesos(envio.calcularcosto()) + ".");
         } catch (IllegalArgumentException | PersistenciaException e) {
             mostrarError(e.getMessage());
         }
@@ -271,7 +250,130 @@ public class EnvioFormController {
                 + "; -fx-border-color: " + borde + "; -fx-text-fill: " + texto + ";");
         lblMensaje.setText(mensaje);
     }
-}
 
+
+    // metodo para modificar un envio
+    public void modificarEnvio() {
+
+        try {
+            String tipoEnvio = cmbTipoEnvio.getValue();
+            String codigo = txtCodigo.getText().trim();
+            String rutCliente = txtRutDestinatario.getText().trim();
+            String pesoEnvio = txtPeso.getText().trim();
+
+            // validacion de datos
+            if (tipoEnvio == null || codigo.isEmpty() || rutCliente.isEmpty() || pesoEnvio.isEmpty()) {
+                mostrarError("Debe completar todos los datos sobre envío!!");
+                return;
+            }
+
+            double peso = Double.parseDouble(pesoEnvio);
+            if (peso <= 0) {
+                mostrarError("El peso debe ser un valor positivo.");
+                return;
+            }
+            if (peso > 500) {
+                mostrarError("El peso no puede exceder los 500kg.");
+                return;
+            }
+
+            // verificar que el envio exista y no este Entregado (Regla R1)
+            Envio envioActual = tblEnvios.getSelectionModel().getSelectedItem();
+            if (envioActual != null && "Entregado".equals(envioActual.getEstado())) {
+                mostrarError("No se puede modificar un envío que ya alcanzó el estado Entregado.");
+                return;
+            }
+
+            Envio envioModificado = null;
+
+            if ("Envío Nacional".equals(tipoEnvio)) {
+                String region = txtRegion.getText().trim();
+                String tipoServicio = cmbTipoServicio.getValue();
+
+                if (region.isEmpty()) {
+                    mostrarError("La Región de Destino no puede estar vacía ni contener sólo espacios.");
+                    return;
+                }
+                if (tipoServicio == null) {
+                    mostrarError("Debe seleccionar un tipo de servicio.");
+                    return;
+                }
+
+                boolean esExpres = "Exprés".equalsIgnoreCase(tipoServicio);
+                envioModificado = new EnvioNacional(region, esExpres, codigo, rutCliente, peso);
+
+            } else if ("Envío Internacional".equals(tipoEnvio)) {
+                String pais = txtPais.getText().trim();
+                String modoEnvio = cmbModoEnvio.getValue();
+
+                if (pais.isEmpty()) {
+                    mostrarError("El País de Destino no puede estar vacío ni contener sólo espacios.");
+                    return;
+                }
+                if (modoEnvio == null) {
+                    mostrarError("Debe seleccionar un modo de envío.");
+                    return;
+                }
+
+                boolean esAereo = "Aéreo".equalsIgnoreCase(modoEnvio);
+                envioModificado = new EnvioInternacional(pais, esAereo, codigo, rutCliente, peso);
+            }
+
+            // invocar el metodo actualizar del dao
+            dao.actualizar(envioModificado);
+
+            mostrarError("Envío modificado exitosamente!");
+            limpiarCampos();
+            listarEnvios();
+
+
+
+        } catch (NumberFormatException e) {
+            mostrarError("El peso debe ser un valor numérico válido.");
+        } catch (Exception e) {
+            mostrarError("Error: " + e.getMessage());
+        }
+    }
+
+    // metodo para avanzar estado de un envio
+    @FXML
+    public void avanzarEstado() {
+        try {
+            Envio seleccionado = tblEnvios.getSelectionModel().getSelectedItem();
+
+            if (seleccionado == null) {
+                mostrarError("Debe seleccionar un envío de la tabla para avanzar el estado.");
+                return;
+            }
+
+            String estadoActual = seleccionado.getEstado();
+            String siguienteEstado = null;
+
+            if ("Registrado".equalsIgnoreCase(estadoActual)) {
+                siguienteEstado = "En preparación";
+            } else if ("En preparación".equalsIgnoreCase(estadoActual)) {
+                siguienteEstado = "Enviado";
+            } else if ("Enviado".equalsIgnoreCase(estadoActual)) {
+                siguienteEstado = "Entregado";
+            } else if ("Entregado".equalsIgnoreCase(estadoActual)) {
+                mostrarError("El envío ya alcanzó el estado final (Entregado) y no puede avanzar más.");
+                return;
+            } else {
+                // si esta nulo o sin estdo imicial
+                siguienteEstado = "En preparación";
+            }
+
+            // Actualizar estado y guardar en el dao
+            seleccionado.setEstado(siguienteEstado);
+            dao.actualizar(seleccionado);
+
+            mostrarExito("Estado actualizado exitosamente a: " + siguienteEstado);
+            limpiarCampos();
+            listarEnvios();
+
+        } catch (Exception e) {
+            mostrarError("Error al avanzar estado: " + e.getMessage());
+        }
+    }
 
 }
