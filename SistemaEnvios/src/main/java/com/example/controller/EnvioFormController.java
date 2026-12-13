@@ -29,7 +29,7 @@ public class EnvioFormController {
     @FXML
     private AnchorPane panelNacional, panelInternacional;
     @FXML
-    private Label lblCostoEstimado;
+    private Label lblCostoEstimado, lblMensaje;
     @FXML
     private Button btnCrear, btnAvanzarEstado, btnRastrear, btnEliminar, btnBuscar, btnModificar, btnLimpiar;
     @FXML
