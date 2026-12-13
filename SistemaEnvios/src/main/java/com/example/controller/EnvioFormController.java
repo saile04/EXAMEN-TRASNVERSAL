@@ -82,7 +82,7 @@ public class EnvioFormController {
 
     }
 
-    // *****************************
+    // ACCIONES ---------------------------------------------------------------------
 
     private void guardarEnvio() {
         if (!hayDao()) {
