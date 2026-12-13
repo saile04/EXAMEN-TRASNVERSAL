@@ -28,7 +28,7 @@ public class EnvioFormController {
     @FXML
     private ComboBox<String> cmbTipoEnvio;
     @FXML
-    private ComboBox<Boolean> cmbTipoServicio, cmbModoEnvio;
+    private ComboBox<String> cmbTipoServicio, cmbModoEnvio;
     @FXML
     private AnchorPane panelNacional, panelInternacional;
     @FXML
@@ -47,6 +47,8 @@ public class EnvioFormController {
         // Cargar ComboBox con los tipos disponibles
         cmbTipoEnvio.getItems().addAll(EnvioNacional.TIPO, EnvioInternacional.TIPO);
         cmbTipoEnvio.valueProperty().addListener((obs, anterior, actual) -> habilitarCamposPorTipo());
+        cmbTipoServicio.getItems().addAll("Estándar", "Exprés");
+        cmbModoEnvio.getItems().addAll("Aéreo", "Marítimo");
 
         // colEstado;
 
@@ -170,9 +172,11 @@ public class EnvioFormController {
         double peso = leerDecimal(txtPeso.getText(), "Peso debe ser un número (use punto o coma decimal).");
 
         if (EnvioNacional.TIPO.equals(tipo)) {
-            return new EnvioNacional(txtRegion.getText(), cmbTipoServicio.getSelectionModel().getSelectedItem(), codigo, destinatario, peso);
+            boolean esExpres = "Exprés".equals(cmbTipoServicio.getValue());
+            return new EnvioNacional(txtRegion.getText(), esExpres, codigo, destinatario, peso);
         }
-        return new EnvioInternacional(txtPais.getText(), cmbModoEnvio.getSelectionModel().getSelectedItem(), codigo, destinatario, peso);
+        boolean esAereo = "Aéreo".equals(cmbModoEnvio.getValue());
+        return new EnvioInternacional(txtPais.getText(), esAereo, codigo, destinatario, peso);
     }
 
     private void mostrarEnFormulario(Envio envio) {
@@ -183,10 +187,10 @@ public class EnvioFormController {
         txtPeso.setText(String.valueOf(envio.getPeso()));
         if (envio instanceof EnvioNacional envioNacional) {
             txtRegion.setText(envioNacional.getRegionDestino());
-            cmbTipoServicio.setValue(envioNacional.getTipoServicio());
+            cmbTipoServicio.setValue(envioNacional.getTipoServicio() ? "Exprés" : "Estándar");
         } else if (envio instanceof EnvioInternacional envioInternacional) {
             txtPais.setText(envioInternacional.getPaisDestino());
-            cmbModoEnvio.setValue(envioInternacional.getModoEnvio());
+            cmbModoEnvio.setValue(envioInternacional.getModoEnvio() ? "Aéreo" : "Marítimo");
         }
         mostrarInfo("Editando " + describir(envio) + ". Modifique los datos y presione EDITAR.");
     }
@@ -294,7 +298,7 @@ public class EnvioFormController {
 
             if (EnvioNacional.TIPO.equals(tipoEnvio)) {
                 String region = txtRegion.getText().trim();
-                Boolean tipoServicio = cmbTipoServicio.getValue();
+                String tipoServicio = cmbTipoServicio.getValue();
 
                 if (region.isEmpty()) {
                     mostrarError("La Región de Destino no puede estar vacía ni contener sólo espacios.");
@@ -306,11 +310,11 @@ public class EnvioFormController {
                 }
 
                 boolean esExpres = "Exprés".equalsIgnoreCase(String.valueOf(tipoServicio));
-                envioModificado = new EnvioNacional(region, tipoServicio, codigo, rutCliente, peso);
+                envioModificado = new EnvioNacional(region, esExpres, codigo, rutCliente, peso);
 
             } else if (EnvioInternacional.TIPO.equals(tipoEnvio)) {
                 String pais = txtPais.getText().trim();
-                Boolean modoEnvio = cmbModoEnvio.getValue();
+                String modoEnvio = cmbModoEnvio.getValue();
 
                 if (pais.isEmpty()) {
                     mostrarError("El País de Destino no puede estar vacío ni contener sólo espacios.");
@@ -321,8 +325,8 @@ public class EnvioFormController {
                     return;
                 }
 
-                boolean esAereo = "Aéreo".equalsIgnoreCase(String.valueOf(modoEnvio));
-                envioModificado = new EnvioInternacional(pais, modoEnvio, codigo, rutCliente, peso);
+                boolean esAereo = "Aéreo".equalsIgnoreCase(modoEnvio);
+                envioModificado = new EnvioInternacional(pais, esAereo, codigo, rutCliente, peso);
             }
 
             // invocar el metodo actualizar del dao
