@@ -26,6 +26,6 @@ public interface EnvioDAO {
     void actualizar(Envio envio) throws PersistenciaException;
 
     /** Elimina el envio con el identificador indicado. */
-    void eliminar(int codigo) throws PersistenciaException;
+    void eliminar(String codigo) throws PersistenciaException;
 
 }

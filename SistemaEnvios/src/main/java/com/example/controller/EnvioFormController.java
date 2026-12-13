@@ -25,7 +25,9 @@ public class EnvioFormController {
     @FXML
     private TextField txtCodigo, txtRutDestinatario, txtPeso, txtBuscar, txtRegion, txtPais;
     @FXML
-    private ComboBox<String> cmbTipoEnvio, cmbTipoServicio, cmbModoEnvio;
+    private ComboBox<String> cmbTipoEnvio;
+    @FXML
+    private ComboBox<Boolean> cmbTipoServicio, cmbModoEnvio;
     @FXML
     private AnchorPane panelNacional, panelInternacional;
     @FXML
@@ -35,7 +37,7 @@ public class EnvioFormController {
     @FXML
     private TableView<Envio> tblEnvios;
     @FXML
-    private TableColumn<?, ?> colCodigo, colTipo, colRut, colDestino, colServicio, colCosto, colEstado;
+    private TableColumn<Envio, String> colCodigo, colTipo, colRut, colDestino, colServicio, colCosto, colEstado;
 
 
     @FXML
@@ -149,7 +151,7 @@ public class EnvioFormController {
 
     private boolean hayDao() {
         if (dao == null) {
-            mostrarError("Aún no hay una implementación de PlantaDAO asignada en PlantasController.");
+            mostrarError("Aún no hay una implementación de EnvioDAO asignada en EnvioFormController.");
             return false;
         }
         return true;
@@ -165,23 +167,23 @@ public class EnvioFormController {
         double peso = leerDecimal(txtPeso.getText(), "Peso debe ser un número (use punto o coma decimal).");
 
         if (EnvioNacional.TIPO.equals(tipo)) {
-            return new EnvioNacional(codigo, destinatario, peso, txtMaceta.getText(), chkNecesitaSombra.isSelected(), chkEnvoltorioRegalo.isSelected());
+            return new EnvioNacional(txtRegion.getText(), cmbTipoServicio.getSelectionModel().getSelectedItem(), codigo, destinatario, peso);
         }
-        return new EnvioInternacional(codigo, destinatario, peso, chkResisteHeladas.isSelected());
+        return new EnvioInternacional(txtPais.getText(), cmbModoEnvio.getSelectionModel().getSelectedItem(), codigo, destinatario, peso);
     }
 
     private void mostrarEnFormulario(Envio envio) {
         cmbTipoEnvio.setValue(envio.getTipo());
         cmbTipoEnvio.setDisable(true); // el tipo no se cambia al editar
         txtCodigo.setText(envio.getCodigo());
-        spnEdadMeses.getValueFactory().setValue(planta.getEdadMeses());
-        txtAlturaCm.setText(String.valueOf(planta.getAlturaCm()));
+        txtRutDestinatario.setText(envio.getDestinatario());
+        txtPeso.setText(String.valueOf(envio.getPeso()));
         if (envio instanceof EnvioNacional envioNacional) {
-            txtMaceta.setText(plantaInterior.getMaceta());
-            chkNecesitaSombra.setSelected(plantaInterior.isNecesitaSombra());
-            chkEnvoltorioRegalo.setSelected(plantaInterior.isEnvoltorioRegalo());
-        } else if (planta instanceof PlantaExterior plantaExterior) {
-            chkResisteHeladas.setSelected(plantaExterior.isResisteHeladas());
+            txtRegion.setText(envioNacional.getRegionDestino());
+            cmbTipoServicio.setValue(envioNacional.getTipoServicio());
+        } else if (envio instanceof EnvioInternacional envioInternacional) {
+            txtRegion.setText(envioInternacional.getPaisDestino());
+            cmbTipoServicio.setValue(envioInternacional.getModoEnvio());
         }
         mostrarInfo("Editando " + describir(envio) + ". Modifique los datos y presione EDITAR.");
     }
@@ -192,12 +194,12 @@ public class EnvioFormController {
         if ("EnvioNacional".equals(seleccion)) {
             panelNacional.setDisable(false);
             panelInternacional.setDisable(true);
-            cmbPais.getSelectionModel().clearSelection();
+            txtPais.setDisable(true);
             cmbModoEnvio.getSelectionModel().clearSelection();
         } else if ("EnvioInternacional".equals(seleccion)) {
             panelInternacional.setDisable(false);
             panelNacional.setDisable(true);
-            cmbRegion.getSelectionModel().clearSelection();
+            txtRegion.setDisable(true);
             cmbTipoServicio.getSelectionModel().clearSelection();
         }
     }
@@ -209,9 +211,9 @@ public class EnvioFormController {
         txtBuscar.clear();
         lblCostoEstimado.setText("Costo: $0");
         cmbTipoEnvio.getSelectionModel().clearSelection();
-        cmbRegion.getSelectionModel().clearSelection();
+        txtRegion.clear();
         cmbTipoServicio.getSelectionModel().clearSelection();
-        cmbPais.getSelectionModel().clearSelection();
+        txtPais.clear();
         cmbModoEnvio.getSelectionModel().clearSelection();
         panelNacional.setDisable(true);
         panelInternacional.setDisable(true);
@@ -288,7 +290,7 @@ public class EnvioFormController {
 
             if ("Envío Nacional".equals(tipoEnvio)) {
                 String region = txtRegion.getText().trim();
-                String tipoServicio = cmbTipoServicio.getValue();
+                Boolean tipoServicio = cmbTipoServicio.getValue();
 
                 if (region.isEmpty()) {
                     mostrarError("La Región de Destino no puede estar vacía ni contener sólo espacios.");
@@ -299,12 +301,12 @@ public class EnvioFormController {
                     return;
                 }
 
-                boolean esExpres = "Exprés".equalsIgnoreCase(tipoServicio);
+                boolean esExpres = "Exprés".equalsIgnoreCase(String.valueOf(tipoServicio));
                 envioModificado = new EnvioNacional(region, esExpres, codigo, rutCliente, peso);
 
             } else if ("Envío Internacional".equals(tipoEnvio)) {
                 String pais = txtPais.getText().trim();
-                String modoEnvio = cmbModoEnvio.getValue();
+                Boolean modoEnvio = cmbModoEnvio.getValue();
 
                 if (pais.isEmpty()) {
                     mostrarError("El País de Destino no puede estar vacío ni contener sólo espacios.");
@@ -315,7 +317,7 @@ public class EnvioFormController {
                     return;
                 }
 
-                boolean esAereo = "Aéreo".equalsIgnoreCase(modoEnvio);
+                boolean esAereo = "Aéreo".equalsIgnoreCase(String.valueOf(modoEnvio));
                 envioModificado = new EnvioInternacional(pais, esAereo, codigo, rutCliente, peso);
             }
 

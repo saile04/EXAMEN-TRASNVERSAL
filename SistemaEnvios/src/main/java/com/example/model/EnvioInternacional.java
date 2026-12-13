@@ -46,7 +46,8 @@ public class EnvioInternacional extends Envio{
 
     @Override
     public double calcularcosto() {
-        return peso * 5000;
+        double precio = peso * 5000;
+        return precio;
     }
 
     @Override
