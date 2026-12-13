@@ -15,12 +15,14 @@ module com.example.sistemaenvios {
     opens com.example.sistemaenvios to javafx.fxml;
     opens com.example.controller to javafx.fxml;
 
+
     //opens com.example.sistemaenvios.model to javafx.base;
 
     opens com.example.model to javafx.base;
 
     //exports com.example.controller;
     exports com.example.sistemaenvios;
+    exports com.example.controller;
 
 
 }
