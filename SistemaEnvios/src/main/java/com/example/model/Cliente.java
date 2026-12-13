@@ -1,29 +1,44 @@
 package com.example.model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Cliente {
 
-    //Atributos
+    // Atributos
     private String rut, nombre, apellido;
-    private Envio envioAsociado;
+    private List<Envio> enviosAsociados;
 
     // Constructores
     public Cliente() {
+        this.enviosAsociados = new ArrayList<>();
     }
 
     public Cliente(String rut, String nombre, String apellido) {
         this.rut = rut;
         this.nombre = nombre;
         this.apellido = apellido;
+        this.enviosAsociados = new ArrayList<>();
     }
 
-    public Cliente(String rut, String nombre, String apellido, Envio envioAsociado) {
+    public Cliente(String rut, String nombre, String apellido, List<Envio> enviosAsociados) {
         this.rut = rut;
         this.nombre = nombre;
         this.apellido = apellido;
-        this.envioAsociado = envioAsociado;
+        this.enviosAsociados = (enviosAsociados != null) ? enviosAsociados : new ArrayList<>();
     }
 
-    // getters and setters
+    //metodo para asociar envio con limite de 5
+    public void agregarEnvio(Envio envio) {
+        if (this.enviosAsociados.size() >= 5) {
+            throw new IllegalArgumentException(
+                    "Solicitud de envío rechazada, el cliente con el RUT “" + this.rut + "” ya cuenta con 5 envíos asociados."
+            );
+        }
+        this.enviosAsociados.add(envio);
+    }
+
+    // Getters y Setters
     public String getRut() {
         return rut;
     }
@@ -48,18 +63,17 @@ public class Cliente {
         this.apellido = apellido;
     }
 
-    public Envio getEnvioAsociado() {
-        return envioAsociado;
+    public List<Envio> getEnviosAsociados() {
+        return enviosAsociados;
     }
 
-    public void setEnvioAsociado(Envio envioAsociado) {
-        this.envioAsociado = envioAsociado;
+    public void setEnviosAsociados(List<Envio> enviosAsociados) {
+        this.enviosAsociados = enviosAsociados;
     }
 
-    // toString
     @Override
     public String toString() {
-        return "Cliente{" + "rut=" + rut + ", nombre=" + nombre + ", apellido=" + apellido + ", envioAsociado=" + envioAsociado + '}';
+        return "Cliente{" + "rut=" + rut + ", nombre=" + nombre + ", apellido=" + apellido
+                + ", cantidadEnvios=" + (enviosAsociados != null ? enviosAsociados.size() : 0) + '}';
     }
-
 }
