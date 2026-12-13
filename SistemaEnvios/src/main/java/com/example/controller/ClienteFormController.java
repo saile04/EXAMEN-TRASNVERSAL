@@ -139,8 +139,6 @@ public class ClienteFormController {
 
             validarDatosCliente(rutOriginal, nombre, apellido);
 
-            if (rutOriginal)
-
             seleccionado.setNombre(nombre);
             seleccionado.setApellido(apellido);
 
@@ -222,8 +220,8 @@ public class ClienteFormController {
         }
     }
 
-    // APOYO Y VALIDACIONES
 
+    // Apoyo y validaciones
     private void listarClientes() {
         if (!hayDao()) {
             tblClientes.getItems().clear();
@@ -240,37 +238,73 @@ public class ClienteFormController {
 
     private boolean hayDao() {
         if (dao == null) {
-            mostrarError("Aún no hay una implementación de ClienteDao asignada en EnvioFormController.");
+            mostrarError("Aún no hay una implementación de ClienteDAO asignada en ClienteFormController.");
             return false;
         }
         return true;
     }
 
-    private void mostrarEnFormulario(Cliente cliente) {
-        txtRut.setText(cliente.getRut());
-        txtRut.setDisable(true); // el tipo no se cambia al editar
-        txtNombre.setText(cliente.getNombre());
-        txtApellido.setText(cliente.getApellido());
-        mostrarInfo("Editando " + describir(cliente) + ". Modifique los datos y presione EDITAR.");
+    private Cliente crearDesdeFormulario() {
+        String rut = txtRut.getText() != null ? txtRut.getText().trim().toUpperCase() : "";
+        String nombre = txtNombre.getText() != null ? txtNombre.getText().trim() : "";
+        String apellido = txtApellido.getText() != null ? txtApellido.getText().trim() : "";
+
+        validarDatosCliente(rut, nombre, apellido);
+        return new Cliente(rut, nombre, apellido);
     }
 
-    public void limpiarCampos() {
-        txtRut.clear();
-        txtNombre.clear();
-        txtApellido.clear();
-        txtBuscar.clear();
-    }
+    private void validarDatosCliente(String rut, String nombre, String apellido) {
+        // Reglas
+        if (rut == null || rut.trim().isEmpty()) {
+            throw new IllegalArgumentException("el rut no puede estar vacío ni contener sólo espacios.");
+        }
+        String rutLimpio = rut.replace(".", "").replace("-", "").trim().toUpperCase();
+        if (rutLimpio.length() != 9 || !rutLimpio.matches("^[0-9]{8}[0-9K]$")) {
+            throw new IllegalArgumentException("el rut debe contener 9 dígitos.");
+        }
 
-    private double leerDecimal(String texto, String mensajeError) {
-        try {
-            return Double.parseDouble(texto.trim().replace(',', '.'));
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(mensajeError);
+        // Regla C7: Nombre y Apellido obligatorios
+        if (nombre == null || nombre.trim().isEmpty()) {
+            throw new IllegalArgumentException("El nombre del cliente no puede estar vacío ni contener sólo espacios.");
+        }
+        if (apellido == null || apellido.trim().isEmpty()) {
+            throw new IllegalArgumentException("El apellido del cliente no puede estar vacío ni contener sólo espacios.");
         }
     }
 
+    private void mostrarEnFormulario(Cliente cliente) {
+        txtRut.setText(cliente.getRut());
+        txtRut.setDisable(true); // el rut no se cambia al editar
+        txtNombre.setText(cliente.getNombre());
+        txtApellido.setText(cliente.getApellido());
+
+        int totalEnvios = cliente.getEnviosAsociados().size();
+        lblCantidadEnvios.setText("Envíos asociados: " + totalEnvios + " / 5");
+        cargarEnviosAsociados(cliente);
+
+        mostrarInfo("Editando " + describir(cliente) + ". Modifique los datos y presione MODIFICAR.");
+    }
+
+    private void cargarEnviosAsociados(Cliente cliente) {
+        ObservableList<Envio> envios = FXCollections.observableArrayList(cliente.getEnviosAsociados());
+        tblEnviosAsociados.setItems(envios);
+    }
+
+    @FXML
+    public void limpiarCampos() {
+        txtRut.clear();
+        txtRut.setDisable(false); // Vuelve a habilitar el RUT para registrar un cliente nuevo
+        txtNombre.clear();
+        txtApellido.clear();
+        txtBuscar.clear();
+        lblCantidadEnvios.setText("Envíos asociados: 0 / 5");
+        tblClientes.getSelectionModel().clearSelection();
+        tblEnviosAsociados.getItems().clear();
+    }
+
     private String describir(Cliente cliente) {
-        return cliente.getRut() + " (" + cliente.getEnviosAsociados() + ")";
+        return cliente.getRut() + " - " + cliente.getNombre() + " " + cliente.getApellido()
+                + " (" + cliente.getEnviosAsociados().size() + "/5 envíos)";
     }
 
     private String formatearPesos(double valor) {
@@ -294,6 +328,5 @@ public class ClienteFormController {
                 + "; -fx-border-color: " + borde + "; -fx-text-fill: " + texto + ";");
         lblMensaje.setText(mensaje);
     }
-
 
 }
