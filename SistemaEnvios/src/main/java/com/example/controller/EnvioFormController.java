@@ -71,6 +71,7 @@ public class EnvioFormController {
         btnCrear.setOnAction(event -> guardarEnvio());
         btnAvanzarEstado.setOnAction(event -> avanzarEstado());
         btnRastrear.setOnAction(event -> eliminarEnvio());
+        btnModificar.setOnAction(event -> modificarEnvio());
         btnLimpiar.setOnAction(event -> {
             limpiarCampos();
             mostrarInfo("Formulario listo para registrar un nuevo envio.");
