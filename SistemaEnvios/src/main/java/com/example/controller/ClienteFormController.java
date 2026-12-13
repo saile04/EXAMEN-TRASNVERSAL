@@ -5,6 +5,8 @@ import com.example.dao.ClienteDAO;
 import com.example.dao.ClienteDAOImpl;
 import com.example.model.Cliente;
 import com.example.model.Envio;
+import com.example.model.EnvioInternacional;
+import com.example.model.EnvioNacional;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -137,6 +139,8 @@ public class ClienteFormController {
 
             validarDatosCliente(rutOriginal, nombre, apellido);
 
+            if (rutOriginal)
+
             seleccionado.setNombre(nombre);
             seleccionado.setApellido(apellido);
 
@@ -240,6 +244,55 @@ public class ClienteFormController {
             return false;
         }
         return true;
+    }
+
+    private void mostrarEnFormulario(Cliente cliente) {
+        txtRut.setText(cliente.getRut());
+        txtRut.setDisable(true); // el tipo no se cambia al editar
+        txtNombre.setText(cliente.getNombre());
+        txtApellido.setText(cliente.getApellido());
+        mostrarInfo("Editando " + describir(cliente) + ". Modifique los datos y presione EDITAR.");
+    }
+
+    public void limpiarCampos() {
+        txtRut.clear();
+        txtNombre.clear();
+        txtApellido.clear();
+        txtBuscar.clear();
+    }
+
+    private double leerDecimal(String texto, String mensajeError) {
+        try {
+            return Double.parseDouble(texto.trim().replace(',', '.'));
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(mensajeError);
+        }
+    }
+
+    private String describir(Cliente cliente) {
+        return cliente.getRut() + " (" + cliente.getEnviosAsociados() + ")";
+    }
+
+    private String formatearPesos(double valor) {
+        return String.format(LOCALE_CL, "$%,.0f", valor);
+    }
+
+    private void mostrarExito(String mensaje) {
+        mostrarMensaje(mensaje, "#eef5ec", "#a9cfa1", "#1e4620");
+    }
+
+    private void mostrarInfo(String mensaje) {
+        mostrarMensaje(mensaje, "#eef3f8", "#a8c1d9", "#1f3a56");
+    }
+
+    private void mostrarError(String mensaje) {
+        mostrarMensaje(mensaje, "#fbeeee", "#e0a3a3", "#8a1f1f");
+    }
+
+    private void mostrarMensaje(String mensaje, String fondo, String borde, String texto) {
+        lblMensaje.setStyle("-fx-padding: 8 10 8 10; -fx-background-color: " + fondo
+                + "; -fx-border-color: " + borde + "; -fx-text-fill: " + texto + ";");
+        lblMensaje.setText(mensaje);
     }
 
 
