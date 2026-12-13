@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<AnchorPane prefHeight="705.0" prefWidth="820.0" style="-fx-background-color: #F4F6F9;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.controller.ClienteFormController">
+    <children>
+        <AnchorPane layoutY="0.0" prefHeight="83.0" prefWidth="820.0" style="-fx-background-color: #0F2942;">
+            <children>
+                <Label layoutX="28.0" layoutY="14.0" style="-fx-text-fill: white; -fx-font-weight: bold;" text="ADMINISTRACIÓN DE CLIENTES - XPRESS">
+                    <font>
+                        <Font size="20.0" />
+                    </font>
+                </Label>
+                <Label layoutX="28.0" layoutY="44.0" style="-fx-text-fill: #F97316; -fx-font-weight: bold;" text="Registro de clientes, actualización de datos y consulta de envíos asociados">
+                    <font>
+                        <Font size="15.0" />
+                    </font>
+                </Label>
+            </children>
+        </AnchorPane>
+
+        <Label layoutX="28.0" layoutY="96.0" style="-fx-font-weight: bold; -fx-text-fill: #0F2942;" text="Datos del Cliente">
+            <font>
+                <Font size="17.0" />
+            </font>
+        </Label>
+
+        <Label layoutX="28.0" layoutY="130.0" style="-fx-font-weight: bold;" text="RUT Cliente:">
+            <font>
+                <Font size="14.0" />
+            </font>
+        </Label>
+        <TextField fx:id="txtRut" layoutX="145.0" layoutY="127.0" prefHeight="25.0" prefWidth="210.0" promptText="Ej: 22390111-K" />
+
+        <Label layoutX="395.0" layoutY="130.0" style="-fx-font-weight: bold;" text="Nombre:">
+            <font>
+                <Font size="14.0" />
+            </font>
+        </Label>
+        <TextField fx:id="txtNombre" layoutX="505.0" layoutY="127.0" prefHeight="25.0" prefWidth="285.0" promptText="Ingrese nombre del cliente..." />
+
+        <Label layoutX="28.0" layoutY="165.0" style="-fx-font-weight: bold;" text="Apellido:">
+            <font>
+                <Font size="14.0" />
+            </font>
+        </Label>
+        <TextField fx:id="txtApellido" layoutX="145.0" layoutY="162.0" prefHeight="25.0" prefWidth="210.0" promptText="Ingrese apellido del cliente..." />
+
+        <Label fx:id="lblCantidadEnvios" layoutX="395.0" layoutY="165.0" style="-fx-font-weight: bold; -fx-text-fill: #E65100;" text="Envíos asociados: 0 / 5">
+            <font>
+                <Font size="14.0" />
+            </font>
+        </Label>
+
+        <!-- Barra de botones -->
+        <Button fx:id="btnCrear" layoutX="28.0" layoutY="205.0" mnemonicParsing="false" prefHeight="35.0" prefWidth="115.0" style="-fx-background-color: GREEN; -fx-text-fill: white; -fx-font-weight: bold;" text="REGISTRAR">
+            <font>
+                <Font size="14.0" />
+            </font>
+        </Button>
+        <Button fx:id="btnVerEnvios" layoutX="155.0" layoutY="205.0" mnemonicParsing="false" prefHeight="35.0" prefWidth="140.0" style="-fx-background-color: #E65100; -fx-text-fill: white; -fx-font-weight: bold;" text="VER ENVÍOS">
+            <font>
+                <Font size="14.0" />
+            </font>
+        </Button>
+        <Button fx:id="btnEliminar" layoutX="307.0" layoutY="205.0" mnemonicParsing="false" prefHeight="35.0" prefWidth="105.0" style="-fx-background-color: RED; -fx-text-fill: white; -fx-font-weight: bold;" text="ELIMINAR">
+            <font>
+                <Font size="14.0" />
+            </font>
+        </Button>
+
+        <TextField fx:id="txtBuscar" layoutX="565.0" layoutY="205.0" prefHeight="35.0" prefWidth="125.0" promptText="RUT..." />
+        <Button fx:id="btnBuscar" layoutX="698.0" layoutY="205.0" mnemonicParsing="false" prefHeight="35.0" prefWidth="92.0" style="-fx-background-color: #0F2942; -fx-text-fill: white; -fx-font-weight: bold;" text="BUSCAR">
+            <font>
+                <Font size="14.0" />
+            </font>
+        </Button>
+
+        <!-- Tabla 1: Clientes Registrados -->
+        <Label layoutX="28.0" layoutY="255.0" style="-fx-font-weight: bold; -fx-text-fill: #0F2942;" text="Clientes Registrados">
+            <font>
+                <Font size="16.0" />
+            </font>
+        </Label>
+        <TableView fx:id="tblClientes" layoutX="28.0" layoutY="282.0" prefHeight="150.0" prefWidth="762.0">
+            <columns>
+                <TableColumn fx:id="colRut" prefWidth="150.0" text="RUT CLIENTE" />
+                <TableColumn fx:id="colNombre" prefWidth="230.0" text="NOMBRE" />
+                <TableColumn fx:id="colApellido" prefWidth="230.0" text="APELLIDO" />
+                <TableColumn fx:id="colCantidadEnvios" prefWidth="150.0" text="ENVÍOS ASOCIADOS" />
+            </columns>
+        </TableView>
+
+        <!-- Tabla 2: Envíos Asociados al Cliente (en reemplazo del ListView) -->
+        <Label layoutX="28.0" layoutY="445.0" style="-fx-font-weight: bold; -fx-text-fill: #0F2942;" text="Envíos Asociados al Cliente (Máximo 5)">
+            <font>
+                <Font size="16.0" />
+            </font>
+        </Label>
+        <TableView fx:id="tblEnviosAsociados" layoutX="28.0" layoutY="472.0" prefHeight="130.0" prefWidth="762.0">
+            <columns>
+                <TableColumn fx:id="colEnvioCodigo" prefWidth="110.0" text="CÓDIGO" />
+                <TableColumn fx:id="colEnvioTipo" prefWidth="140.0" text="TIPO" />
+                <TableColumn fx:id="colEnvioDestino" prefWidth="190.0" text="DESTINO" />
+                <TableColumn fx:id="colEnvioPeso" prefWidth="100.0" text="PESO (KG)" />
+                <TableColumn fx:id="colEnvioCosto" prefWidth="110.0" text="COSTO ($)" />
+                <TableColumn fx:id="colEnvioEstado" prefWidth="110.0" text="ESTADO" />
+            </columns>
+        </TableView>
+
+        <Label fx:id="lblMensaje" layoutX="28.0" layoutY="612.0" prefHeight="30.0" prefWidth="762.0" text="">
+            <font>
+                <Font size="13.0" />
+            </font>
+        </Label>
+
+        <Button fx:id="btnModificar" layoutX="28.0" layoutY="650.0" mnemonicParsing="false" prefHeight="35.0" prefWidth="135.0" style="-fx-background-color: #D97706; -fx-text-fill: white; -fx-font-weight: bold;" text="MODIFICAR">
+            <font>
+                <Font size="14.0" />
+            </font>
+        </Button>
+        <Button fx:id="btnLimpiar" layoutX="178.0" layoutY="650.0" mnemonicParsing="false" prefHeight="35.0" prefWidth="135.0" style="-fx-background-color: #64748B; -fx-text-fill: white; -fx-font-weight: bold;" text="LIMPIAR">
+            <font>
+                <Font size="14.0" />
+            </font>
+        </Button>
+    </children>
+</AnchorPane>
