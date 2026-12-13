@@ -53,12 +53,13 @@ public class EnvioFormController {
         // Configurar columnas del TableView
         colCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
         colTipo.setCellValueFactory(new PropertyValueFactory<>("tipo"));
-        colRut.setCellValueFactory(new PropertyValueFactory<>("rut"));
+        colRut.setCellValueFactory(new PropertyValueFactory<>("destinatario"));
         colDestino.setCellValueFactory(new PropertyValueFactory<>("destino"));
         colServicio.setCellValueFactory(new PropertyValueFactory<>("servicio"));
         // El costo es un cálculo (no un atributo): se muestra con formato $xx.xxx
         colCosto.setCellValueFactory(c ->
                 new SimpleStringProperty(formatearPesos(c.getValue().calcularcosto())));
+        colEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
         tblEnvios.setPlaceholder(new Label("No hay envios para mostrar."));
 
         // Al seleccionar una fila, sus datos pasan al formulario
@@ -71,7 +72,7 @@ public class EnvioFormController {
         // Asignar metodo a los botones
         btnCrear.setOnAction(event -> guardarEnvio());
         btnAvanzarEstado.setOnAction(event -> avanzarEstado());
-        btnRastrear.setOnAction(event -> eliminarEnvio());
+        btnEliminar.setOnAction(event -> eliminarEnvio());
         btnModificar.setOnAction(event -> modificarEnvio());
         btnLimpiar.setOnAction(event -> {
             limpiarCampos();
@@ -184,8 +185,8 @@ public class EnvioFormController {
             txtRegion.setText(envioNacional.getRegionDestino());
             cmbTipoServicio.setValue(envioNacional.getTipoServicio());
         } else if (envio instanceof EnvioInternacional envioInternacional) {
-            txtRegion.setText(envioInternacional.getPaisDestino());
-            cmbTipoServicio.setValue(envioInternacional.getModoEnvio());
+            txtPais.setText(envioInternacional.getPaisDestino());
+            cmbModoEnvio.setValue(envioInternacional.getModoEnvio());
         }
         mostrarInfo("Editando " + describir(envio) + ". Modifique los datos y presione EDITAR.");
     }
@@ -193,15 +194,15 @@ public class EnvioFormController {
     private void habilitarCamposPorTipo() {
         String seleccion = cmbTipoEnvio.getValue();
 
-        if ("EnvioNacional".equals(seleccion)) {
+        if (EnvioNacional.TIPO.equals(seleccion)) {
             panelNacional.setDisable(false);
             panelInternacional.setDisable(true);
-            txtPais.setDisable(true);
+            txtRegion.setDisable(false);
             cmbModoEnvio.getSelectionModel().clearSelection();
-        } else if ("EnvioInternacional".equals(seleccion)) {
+        } else if (EnvioInternacional.TIPO.equals(seleccion)) {
             panelInternacional.setDisable(false);
             panelNacional.setDisable(true);
-            txtRegion.setDisable(true);
+            txtPais.setDisable(false);
             cmbTipoServicio.getSelectionModel().clearSelection();
         }
     }
@@ -213,6 +214,7 @@ public class EnvioFormController {
         txtBuscar.clear();
         lblCostoEstimado.setText("Costo: $0");
         cmbTipoEnvio.getSelectionModel().clearSelection();
+        cmbTipoEnvio.setDisable(false);
         txtRegion.clear();
         cmbTipoServicio.getSelectionModel().clearSelection();
         txtPais.clear();
@@ -290,7 +292,7 @@ public class EnvioFormController {
 
             Envio envioModificado = null;
 
-            if ("Envío Nacional".equals(tipoEnvio)) {
+            if (EnvioNacional.TIPO.equals(tipoEnvio)) {
                 String region = txtRegion.getText().trim();
                 Boolean tipoServicio = cmbTipoServicio.getValue();
 
@@ -304,9 +306,9 @@ public class EnvioFormController {
                 }
 
                 boolean esExpres = "Exprés".equalsIgnoreCase(String.valueOf(tipoServicio));
-                envioModificado = new EnvioNacional(region, esExpres, codigo, rutCliente, peso);
+                envioModificado = new EnvioNacional(region, tipoServicio, codigo, rutCliente, peso);
 
-            } else if ("Envío Internacional".equals(tipoEnvio)) {
+            } else if (EnvioInternacional.TIPO.equals(tipoEnvio)) {
                 String pais = txtPais.getText().trim();
                 Boolean modoEnvio = cmbModoEnvio.getValue();
 
@@ -320,13 +322,13 @@ public class EnvioFormController {
                 }
 
                 boolean esAereo = "Aéreo".equalsIgnoreCase(String.valueOf(modoEnvio));
-                envioModificado = new EnvioInternacional(pais, esAereo, codigo, rutCliente, peso);
+                envioModificado = new EnvioInternacional(pais, modoEnvio, codigo, rutCliente, peso);
             }
 
             // invocar el metodo actualizar del dao
             dao.actualizar(envioModificado);
 
-            mostrarError("Envío modificado exitosamente!");
+            mostrarExito("Envío modificado exitosamente!");
             limpiarCampos();
             listarEnvios();
 
