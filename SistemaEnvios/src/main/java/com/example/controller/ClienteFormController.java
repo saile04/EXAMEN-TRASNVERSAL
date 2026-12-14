@@ -3,6 +3,8 @@ package com.example.controller;
 import com.example.bbdd.PersistenciaException;
 import com.example.dao.ClienteDAO;
 import com.example.dao.ClienteDAOImpl;
+import com.example.dao.EnvioDAO;
+import com.example.dao.EnvioDAOImpl;
 import com.example.model.Cliente;
 import com.example.model.Envio;
 import com.example.model.EnvioInternacional;
@@ -15,12 +17,15 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
 public class ClienteFormController {
 
     private final ClienteDAO dao = new ClienteDAOImpl();
+    private final EnvioDAO envioDao = new EnvioDAOImpl();
     private static final Locale LOCALE_CL = Locale.forLanguageTag("es-CL");
 
     @FXML
@@ -29,16 +34,12 @@ public class ClienteFormController {
     private Label lblCantidadEnvios, lblMensaje;
     @FXML
     private Button btnCrear, btnVerEnvios, btnEliminar, btnBuscar, btnModificar, btnLimpiar;
-
-    // Tabla principal: Clientes Registrados
     @FXML
     private TableView<Cliente> tblClientes;
     @FXML
     private TableColumn<Cliente, String> colRut, colNombre, colApellido;
     @FXML
     private TableColumn<Cliente, Integer> colCantidadEnvios;
-
-    // Tabla secundaria: Envíos Asociados al Cliente seleccionado (Máx. 5 - Regla R2)
     @FXML
     private TableView<Envio> tblEnviosAsociados;
     @FXML
@@ -59,7 +60,15 @@ public class ClienteFormController {
         // Configurar columnas de la tabla de Envíos Asociados
         colEnvioCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
         colEnvioTipo.setCellValueFactory(new PropertyValueFactory<>("tipo"));
-        colEnvioDestino.setCellValueFactory(new PropertyValueFactory<>("destino"));
+        colEnvioDestino.setCellValueFactory(c -> {
+            Envio e = c.getValue();
+            if (e instanceof EnvioNacional nac) {
+                return new SimpleStringProperty(nac.getRegionDestino());
+            } else if (e instanceof EnvioInternacional inter) {
+                return new SimpleStringProperty(inter.getPaisDestino());
+            }
+            return new SimpleStringProperty("");
+        });
         colEnvioPeso.setCellValueFactory(new PropertyValueFactory<>("peso"));
         colEnvioCosto.setCellValueFactory(c ->
                 new SimpleStringProperty(formatearPesos(c.getValue().calcularcosto())));
@@ -80,6 +89,7 @@ public class ClienteFormController {
         btnVerEnvios.setOnAction(event -> verEnviosCliente());
         btnLimpiar.setOnAction(event -> {
             limpiarCampos();
+            listarClientes();
             mostrarInfo("Formulario listo para registrar un nuevo cliente.");
         });
 
@@ -94,7 +104,7 @@ public class ClienteFormController {
             return;
         }
         if (tblClientes.getSelectionModel().getSelectedItem() != null) {
-            mostrarError("Hay un cliente seleccionado.");
+            mostrarError("Hay un cliente seleccionado: presione LIMPIAR para registrar uno nuevo o MODIFICAR.");
             return;
         }
 
@@ -106,7 +116,7 @@ public class ClienteFormController {
             validarDatosCliente(rut, nombre, apellido);
 
             if (dao.buscarPorRut(rut) != null) {
-                mostrarError("Ya existe un cliente registrado con el rut " + rut + ".");
+                mostrarError("Ya existe un cliente registrado con el RUT " + rut + ".");
                 return;
             }
 
@@ -146,7 +156,7 @@ public class ClienteFormController {
 
             listarClientes();
             limpiarCampos();
-            mostrarExito("Cliente con rut " + rutOriginal + " modificado correctamente.");
+            mostrarExito("Cliente con RUT " + rutOriginal + " modificado correctamente.");
         } catch (IllegalArgumentException | PersistenciaException e) {
             mostrarError(e.getMessage());
         }
@@ -159,6 +169,13 @@ public class ClienteFormController {
         Cliente seleccionado = tblClientes.getSelectionModel().getSelectedItem();
         if (seleccionado == null) {
             mostrarError("Seleccione un cliente de la tabla para eliminar.");
+            return;
+        }
+
+        // Verificar si tiene envíos asociados antes de eliminar (Regla R1 / integridad referencial)
+        if (!seleccionado.getEnviosAsociados().isEmpty()) {
+            mostrarError("No se puede eliminar el cliente porque tiene "
+                    + seleccionado.getEnviosAsociados().size() + " envío(s) asociado(s).");
             return;
         }
 
@@ -187,17 +204,26 @@ public class ClienteFormController {
         }
         String rutBuscado = txtBuscar.getText() != null ? txtBuscar.getText().trim().toUpperCase() : "";
         if (rutBuscado.isEmpty()) {
-            mostrarError("Ingrese un rut para realizar la búsqueda.");
+            listarClientes();
+            mostrarInfo("Mostrando todos los clientes registrados.");
             return;
         }
 
         try {
             Cliente encontrado = dao.buscarPorRut(rutBuscado);
             if (encontrado == null) {
-                mostrarError("No se encontró ningún cliente con el rut " + rutBuscado + ".");
+                mostrarError("No se encontró ningún cliente con el RUT " + rutBuscado + ".");
                 return;
             }
-            tblClientes.getSelectionModel().select(encontrado);
+            cargarEnviosDesdeBD(encontrado);
+
+            // Seleccionar en la tabla si existe
+            for (Cliente c : tblClientes.getItems()) {
+                if (c.getRut().equalsIgnoreCase(encontrado.getRut())) {
+                    tblClientes.getSelectionModel().select(c);
+                    break;
+                }
+            }
             mostrarEnFormulario(encontrado);
             mostrarExito("Cliente encontrado: " + encontrado.getNombre() + " " + encontrado.getApellido());
         } catch (PersistenciaException e) {
@@ -211,15 +237,21 @@ public class ClienteFormController {
             mostrarError("Seleccione un cliente de la tabla para ver sus envíos asociados.");
             return;
         }
-        cargarEnviosAsociados(seleccionado);
-        int cantidad = seleccionado.getEnviosAsociados().size();
-        if (cantidad >= 5) {
-            mostrarInfo("Solicitud de envío rechazada, el cliente con el rut “" + seleccionado.getRut() + "” ya cuenta con 5 envíos asociados.");
-        } else {
-            mostrarInfo("El cliente tiene " + cantidad + " de 5 envíos asociados.");
+        try {
+            cargarEnviosDesdeBD(seleccionado);
+            cargarEnviosAsociados(seleccionado);
+            int cantidad = seleccionado.getEnviosAsociados().size();
+            lblCantidadEnvios.setText("Envíos asociados: " + cantidad + " / 5");
+
+            if (cantidad >= 5) {
+                mostrarInfo("Solicitud de envío rechazada, el cliente con el RUT \"" + seleccionado.getRut() + "\" ya cuenta con 5 envíos asociados.");
+            } else {
+                mostrarInfo("El cliente tiene " + cantidad + " de 5 envíos asociados.");
+            }
+        } catch (PersistenciaException e) {
+            mostrarError("Error al cargar envíos del cliente: " + e.getMessage());
         }
     }
-
 
     // Apoyo y validaciones
     private void listarClientes() {
@@ -228,12 +260,36 @@ public class ClienteFormController {
             return;
         }
         try {
-            ObservableList<Cliente> lista = FXCollections.observableArrayList(dao.obtenerTodos());
+            List<Cliente> clientes = dao.obtenerTodos();
+            List<Envio> todosLosEnvios = envioDao.obtenerTodos();
+
+            // Asociar a cada cliente los envíos que tiene registrados en la base de datos
+            for (Cliente c : clientes) {
+                List<Envio> suyos = new ArrayList<>();
+                for (Envio e : todosLosEnvios) {
+                    if (e.getDestinatario().equalsIgnoreCase(c.getRut())) {
+                        suyos.add(e);
+                    }
+                }
+                c.setEnviosAsociados(suyos);
+            }
+
+            ObservableList<Cliente> lista = FXCollections.observableArrayList(clientes);
             tblClientes.setItems(lista);
         } catch (PersistenciaException e) {
             tblClientes.getItems().clear();
             mostrarError("Error al leer la información de clientes: " + e.getMessage());
         }
+    }
+
+    private void cargarEnviosDesdeBD(Cliente cliente) throws PersistenciaException {
+        List<Envio> suyos = new ArrayList<>();
+        for (Envio e : envioDao.obtenerTodos()) {
+            if (e.getDestinatario().equalsIgnoreCase(cliente.getRut())) {
+                suyos.add(e);
+            }
+        }
+        cliente.setEnviosAsociados(suyos);
     }
 
     private boolean hayDao() {
@@ -244,26 +300,13 @@ public class ClienteFormController {
         return true;
     }
 
-    private Cliente crearDesdeFormulario() {
-        String rut = txtRut.getText() != null ? txtRut.getText().trim().toUpperCase() : "";
-        String nombre = txtNombre.getText() != null ? txtNombre.getText().trim() : "";
-        String apellido = txtApellido.getText() != null ? txtApellido.getText().trim() : "";
-
-        validarDatosCliente(rut, nombre, apellido);
-        return new Cliente(rut, nombre, apellido);
-    }
-
     private void validarDatosCliente(String rut, String nombre, String apellido) {
-        // Reglas
         if (rut == null || rut.trim().isEmpty()) {
-            throw new IllegalArgumentException("el rut no puede estar vacío ni contener sólo espacios.");
+            throw new IllegalArgumentException("El RUT no puede estar vacío ni contener sólo espacios.");
         }
-        String rutLimpio = rut.replace(".", "").replace("-", "").trim().toUpperCase();
-        if (rutLimpio.length() != 9 || !rutLimpio.matches("^[0-9]{8}[0-9K]$")) {
-            throw new IllegalArgumentException("el rut debe contener 9 dígitos.");
+        if (!esRutValido(rut)) {
+            throw new IllegalArgumentException("RUT inválido. Formato esperado: 12345678-9 o 12345678-K.");
         }
-
-        // Regla C7: Nombre y Apellido obligatorios
         if (nombre == null || nombre.trim().isEmpty()) {
             throw new IllegalArgumentException("El nombre del cliente no puede estar vacío ni contener sólo espacios.");
         }
@@ -272,9 +315,47 @@ public class ClienteFormController {
         }
     }
 
+    private boolean esRutValido(String rut) {
+        if (rut == null) {
+            return false;
+        }
+        rut = rut.trim();
+        if (!rut.contains("-")) {
+            return false;
+        }
+        String[] partes = rut.split("-");
+        if (partes.length != 2) {
+            return false;
+        }
+        String numero = partes[0];
+        String dv = partes[1];
+
+        if (numero.length() < 7 || numero.length() > 8) {
+            return false;
+        }
+        try {
+            Integer.parseInt(numero);
+        } catch (NumberFormatException e) {
+            return false;
+        }
+
+        if (dv.length() != 1) {
+            return false;
+        }
+        if (dv.equalsIgnoreCase("K")) {
+            return true;
+        }
+        try {
+            Integer.parseInt(dv);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
     private void mostrarEnFormulario(Cliente cliente) {
         txtRut.setText(cliente.getRut());
-        txtRut.setDisable(true); // el rut no se cambia al editar
+        txtRut.setDisable(true); // el RUT no se cambia al editar
         txtNombre.setText(cliente.getNombre());
         txtApellido.setText(cliente.getApellido());
 
@@ -328,5 +409,4 @@ public class ClienteFormController {
                 + "; -fx-border-color: " + borde + "; -fx-text-fill: " + texto + ";");
         lblMensaje.setText(mensaje);
     }
-
 }

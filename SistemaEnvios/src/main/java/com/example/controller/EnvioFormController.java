@@ -1,6 +1,8 @@
 package com.example.controller;
 
 import com.example.bbdd.PersistenciaException;
+import com.example.dao.ClienteDAO;
+import com.example.dao.ClienteDAOImpl;
 import com.example.dao.EnvioDAO;
 import com.example.dao.EnvioDAOImpl;
 import com.example.model.Envio;
@@ -19,6 +21,8 @@ import java.util.Locale;
 import java.util.Optional;
 
 public class EnvioFormController {
+
+    private final ClienteDAO clienteDao = new ClienteDAOImpl();
 
     private final EnvioDAO dao = new EnvioDAOImpl();
     private static final Locale LOCALE_CL = Locale.forLanguageTag("es-CL");
@@ -50,21 +54,36 @@ public class EnvioFormController {
         cmbTipoServicio.getItems().addAll("Estándar", "Exprés");
         cmbModoEnvio.getItems().addAll("Aéreo", "Marítimo");
 
-        // colEstado;
-
         // Configurar columnas del TableView
         colCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
         colTipo.setCellValueFactory(new PropertyValueFactory<>("tipo"));
         colRut.setCellValueFactory(new PropertyValueFactory<>("destinatario"));
-        colDestino.setCellValueFactory(new PropertyValueFactory<>("destino"));
-        colServicio.setCellValueFactory(new PropertyValueFactory<>("servicio"));
-        // El costo es un cálculo (no un atributo): se muestra con formato $xx.xxx
+
+        colDestino.setCellValueFactory(c -> {
+            Envio e = c.getValue();
+            if (e instanceof EnvioNacional nac) {
+                return new SimpleStringProperty(nac.getRegionDestino());
+            } else if (e instanceof EnvioInternacional inter) {
+                return new SimpleStringProperty(inter.getPaisDestino());
+            }
+            return new SimpleStringProperty("");
+        });
+
+        colServicio.setCellValueFactory(c -> {
+            Envio e = c.getValue();
+            if (e instanceof EnvioNacional nac) {
+                return new SimpleStringProperty(nac.getTipoServicio() ? "Exprés" : "Estándar");
+            } else if (e instanceof EnvioInternacional inter) {
+                return new SimpleStringProperty(inter.getModoEnvio() ? "Aéreo" : "Marítimo");
+            }
+            return new SimpleStringProperty("");
+        });
+
         colCosto.setCellValueFactory(c ->
                 new SimpleStringProperty(formatearPesos(c.getValue().calcularcosto())));
         colEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
         tblEnvios.setPlaceholder(new Label("No hay envios para mostrar."));
 
-        // Al seleccionar una fila, sus datos pasan al formulario
         tblEnvios.getSelectionModel().selectedItemProperty().addListener((obs, anterior, actual) -> {
             if (actual != null) {
                 mostrarEnFormulario(actual);
@@ -76,6 +95,8 @@ public class EnvioFormController {
         btnAvanzarEstado.setOnAction(event -> avanzarEstado());
         btnEliminar.setOnAction(event -> eliminarEnvio());
         btnModificar.setOnAction(event -> modificarEnvio());
+        btnBuscar.setOnAction(event -> buscarEnvio());
+        btnRastrear.setOnAction(event -> verEstadoEnvio());
         btnLimpiar.setOnAction(event -> {
             limpiarCampos();
             mostrarInfo("Formulario listo para registrar un nuevo envio.");
@@ -84,7 +105,6 @@ public class EnvioFormController {
         limpiarCampos();
         // Cargar envios desde la base de datos
         listarEnvios();
-
     }
 
     // ACCIONES ---------------------------------------------------------------------
@@ -99,8 +119,34 @@ public class EnvioFormController {
         }
         try {
             Envio envio = crearDesdeFormulario();
+
+            // 1. Validar formato del RUT del cliente
+            String rut = envio.getDestinatario();
+            if (!esRutValido(rut)) {
+                mostrarError("RUT inválido. Formato esperado: 12345678-9 o 12345678-K.");
+                return;
+            }
+
+            // 2. Validar que el cliente exista en la base de datos
+            if (clienteDao.buscarPorRut(rut) == null) {
+                mostrarError("No existe un cliente registrado con el RUT " + rut + ".");
+                return;
+            }
+
+            // 3. Validar máximo 5 envíos por cliente (Regla R2)
+            int cantidad = 0;
+            for (Envio e : dao.obtenerTodos()) {
+                if (e.getDestinatario().equalsIgnoreCase(rut)) {
+                    cantidad++;
+                }
+            }
+            if (cantidad >= 5) {
+                mostrarError("El cliente " + rut + " ya tiene el máximo de 5 envíos registrados.");
+                return;
+            }
+
             dao.insertar(envio);
-            listarEnvios(); // Se actualiza la tabla
+            listarEnvios();
             limpiarCampos();
             mostrarExito(describir(envio) + " registrado correctamente.");
         } catch (IllegalArgumentException | PersistenciaException e) {
@@ -114,7 +160,7 @@ public class EnvioFormController {
         }
         Envio seleccionado = tblEnvios.getSelectionModel().getSelectedItem();
         if (seleccionado == null) {
-            mostrarError("Seleccione un envio de la tabla para eliminar.");
+            mostrarError("Seleccione un envío de la tabla para eliminar.");
             return;
         }
 
@@ -139,7 +185,6 @@ public class EnvioFormController {
 
     // ---------------------------------------------------------------- apoyo
 
-    /** Vuelve a leer todas las plantas desde la base de datos y las muestra en la tabla. */
     private void listarEnvios() {
         if (!hayDao()) {
             tblEnvios.getItems().clear();
@@ -167,32 +212,45 @@ public class EnvioFormController {
         if (tipo == null) {
             throw new IllegalArgumentException("Seleccione el tipo de envío.");
         }
-        String codigo = txtCodigo.getText();
-        String destinatario = txtRutDestinatario.getText();
+        String codigo = txtCodigo.getText().trim();
+        String destinatario = txtRutDestinatario.getText().trim();
         double peso = leerDecimal(txtPeso.getText(), "Peso debe ser un número (use punto o coma decimal).");
 
         if (EnvioNacional.TIPO.equals(tipo)) {
+            if (cmbTipoServicio.getValue() == null) {
+                throw new IllegalArgumentException("Seleccione el tipo de servicio (Estándar o Exprés).");
+            }
             boolean esExpres = "Exprés".equals(cmbTipoServicio.getValue());
-            return new EnvioNacional(txtRegion.getText(), esExpres, codigo, destinatario, peso);
+            return new EnvioNacional(txtRegion.getText().trim(), esExpres, codigo, destinatario, peso);
+        }
+
+        if (cmbModoEnvio.getValue() == null) {
+            throw new IllegalArgumentException("Seleccione el modo de envío (Aéreo o Marítimo).");
         }
         boolean esAereo = "Aéreo".equals(cmbModoEnvio.getValue());
-        return new EnvioInternacional(txtPais.getText(), esAereo, codigo, destinatario, peso);
+        return new EnvioInternacional(txtPais.getText().trim(), esAereo, codigo, destinatario, peso);
     }
 
     private void mostrarEnFormulario(Envio envio) {
         cmbTipoEnvio.setValue(envio.getTipo());
         cmbTipoEnvio.setDisable(true); // el tipo no se cambia al editar
         txtCodigo.setText(envio.getCodigo());
+        txtCodigo.setDisable(true); // el código (PK) no se cambia al editar
         txtRutDestinatario.setText(envio.getDestinatario());
         txtPeso.setText(String.valueOf(envio.getPeso()));
+
         if (envio instanceof EnvioNacional envioNacional) {
             txtRegion.setText(envioNacional.getRegionDestino());
             cmbTipoServicio.setValue(envioNacional.getTipoServicio() ? "Exprés" : "Estándar");
+            txtPais.clear();
         } else if (envio instanceof EnvioInternacional envioInternacional) {
             txtPais.setText(envioInternacional.getPaisDestino());
             cmbModoEnvio.setValue(envioInternacional.getModoEnvio() ? "Aéreo" : "Marítimo");
+            txtRegion.clear();
         }
-        mostrarInfo("Editando " + describir(envio) + ". Modifique los datos y presione EDITAR.");
+
+        lblCostoEstimado.setText("Costo: " + formatearPesos(envio.calcularcosto()));
+        mostrarInfo("Editando " + describir(envio) + ". Modifique los datos y presione MODIFICAR.");
     }
 
     private void habilitarCamposPorTipo() {
@@ -212,7 +270,9 @@ public class EnvioFormController {
     }
 
     public void limpiarCampos() {
+        tblEnvios.getSelectionModel().clearSelection();
         txtCodigo.clear();
+        txtCodigo.setDisable(false);
         txtRutDestinatario.clear();
         txtPeso.clear();
         txtBuscar.clear();
@@ -264,17 +324,55 @@ public class EnvioFormController {
 
     // metodo para modificar un envio
     public void modificarEnvio() {
-
         try {
+            // Verificar que haya un envio seleccionado en la tabla
+            Envio envioActual = tblEnvios.getSelectionModel().getSelectedItem();
+            if (envioActual == null) {
+                mostrarError("Seleccione un envío de la tabla antes de modificar.");
+                return;
+            }
+
+            // Verificar que no esté Entregado (Regla R1)
+            if ("Entregado".equalsIgnoreCase(envioActual.getEstado())) {
+                mostrarError("No se puede modificar un envío que ya alcanzó el estado Entregado.");
+                return;
+            }
+
             String tipoEnvio = cmbTipoEnvio.getValue();
             String codigo = txtCodigo.getText().trim();
             String rutCliente = txtRutDestinatario.getText().trim();
-            String pesoEnvio = txtPeso.getText().trim();
+            String pesoEnvio = txtPeso.getText().trim().replace(',', '.');
 
-            // validacion de datos
+            // Validación de datos vacíos
             if (tipoEnvio == null || codigo.isEmpty() || rutCliente.isEmpty() || pesoEnvio.isEmpty()) {
                 mostrarError("Debe completar todos los datos sobre envío!!");
                 return;
+            }
+
+            // Validar formato del RUT del cliente
+            if (!esRutValido(rutCliente)) {
+                mostrarError("RUT inválido. Formato esperado: 12345678-9 o 12345678-K.");
+                return;
+            }
+
+            // Validar que el cliente exista en la base de datos
+            if (clienteDao.buscarPorRut(rutCliente) == null) {
+                mostrarError("No existe un cliente registrado con el RUT " + rutCliente + ".");
+                return;
+            }
+
+            // Validar máximo 5 envíos si se cambió de cliente destinatario (Regla R2)
+            if (!envioActual.getDestinatario().equalsIgnoreCase(rutCliente)) {
+                int cantidad = 0;
+                for (Envio e : dao.obtenerTodos()) {
+                    if (e.getDestinatario().equalsIgnoreCase(rutCliente)) {
+                        cantidad++;
+                    }
+                }
+                if (cantidad >= 5) {
+                    mostrarError("El cliente " + rutCliente + " ya alcanzó el máximo de 5 envíos registrados.");
+                    return;
+                }
             }
 
             double peso = Double.parseDouble(pesoEnvio);
@@ -284,13 +382,6 @@ public class EnvioFormController {
             }
             if (peso > 500) {
                 mostrarError("El peso no puede exceder los 500kg.");
-                return;
-            }
-
-            // verificar que el envio exista y no este Entregado (Regla R1)
-            Envio envioActual = tblEnvios.getSelectionModel().getSelectedItem();
-            if (envioActual != null && "Entregado".equals(envioActual.getEstado())) {
-                mostrarError("No se puede modificar un envío que ya alcanzó el estado Entregado.");
                 return;
             }
 
@@ -309,7 +400,7 @@ public class EnvioFormController {
                     return;
                 }
 
-                boolean esExpres = "Exprés".equalsIgnoreCase(String.valueOf(tipoServicio));
+                boolean esExpres = "Exprés".equalsIgnoreCase(tipoServicio);
                 envioModificado = new EnvioNacional(region, esExpres, codigo, rutCliente, peso);
 
             } else if (EnvioInternacional.TIPO.equals(tipoEnvio)) {
@@ -329,14 +420,17 @@ public class EnvioFormController {
                 envioModificado = new EnvioInternacional(pais, esAereo, codigo, rutCliente, peso);
             }
 
-            // invocar el metodo actualizar del dao
-            dao.actualizar(envioModificado);
+            if (envioModificado != null) {
+                // Conservar el estado que tenía el envío antes de modificar
+                envioModificado.setEstado(envioActual.getEstado());
 
-            mostrarExito("Envío modificado exitosamente!");
-            limpiarCampos();
-            listarEnvios();
+                // Invocar el método actualizar del DAO
+                dao.actualizar(envioModificado);
 
-
+                mostrarExito("Envío modificado exitosamente!");
+                limpiarCampos();
+                listarEnvios();
+            }
 
         } catch (NumberFormatException e) {
             mostrarError("El peso debe ser un valor numérico válido.");
@@ -345,7 +439,7 @@ public class EnvioFormController {
         }
     }
 
-    // metodo para avanzar estado de un envio
+    /// metodo para avanzar estado de un envio
     @FXML
     public void avanzarEstado() {
         try {
@@ -369,7 +463,6 @@ public class EnvioFormController {
                 mostrarError("El envío ya alcanzó el estado final (Entregado) y no puede avanzar más.");
                 return;
             } else {
-                // si esta nulo o sin estdo imicial
                 siguienteEstado = "En preparación";
             }
 
@@ -383,6 +476,110 @@ public class EnvioFormController {
 
         } catch (Exception e) {
             mostrarError("Error al avanzar estado: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    public void verEstadoEnvio() {
+        Envio seleccionado = tblEnvios.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            mostrarError("Seleccione un envío de la tabla para ver su estado.");
+            return;
+        }
+
+        // Uso de la interfaz Rastreable (Criterio C3)
+        if (seleccionado instanceof com.example.model.Rastreable rastreable) {
+            rastreable.mostrarEstado();
+        }
+
+        String mensaje = "Código: " + seleccionado.getCodigo()
+                + "\nTipo: " + seleccionado.getTipo()
+                + "\nDestinatario: " + seleccionado.getDestinatario()
+                + "\nEstado actual: " + seleccionado.getEstado()
+                + "\nCosto: " + formatearPesos(seleccionado.calcularcosto());
+
+        mostrarInfo("Estado actual del envío " + seleccionado.getCodigo() + ": " + seleccionado.getEstado());
+
+        Alert alerta = new Alert(Alert.AlertType.INFORMATION);
+        alerta.setTitle("Estado del Envío");
+        alerta.setHeaderText("Información de rastreo - " + seleccionado.getCodigo());
+        alerta.setContentText(mensaje);
+        alerta.showAndWait();
+    }
+
+    @FXML
+    public void buscarEnvio() {
+        String textoBusqueda = txtBuscar.getText().trim().toLowerCase();
+
+        if (textoBusqueda.isEmpty()) {
+            listarEnvios();
+            mostrarInfo("Mostrando todos los envíos registrados.");
+            return;
+        }
+
+        try {
+            ObservableList<Envio> resultados = FXCollections.observableArrayList();
+            for (Envio e : dao.obtenerTodos()) {
+                if (e.getCodigo().toLowerCase().contains(textoBusqueda)
+                        || e.getDestinatario().toLowerCase().contains(textoBusqueda)
+                        || e.getEstado().toLowerCase().contains(textoBusqueda)) {
+                    resultados.add(e);
+                }
+            }
+
+            tblEnvios.setItems(resultados);
+
+            if (resultados.isEmpty()) {
+                mostrarError("No se encontraron envíos con: " + txtBuscar.getText().trim());
+            } else {
+                mostrarExito("Se encontraron " + resultados.size() + " envío(s).");
+            }
+        } catch (PersistenciaException e) {
+            mostrarError("Error al buscar envíos: " + e.getMessage());
+        }
+    }
+
+    private boolean esRutValido(String rut) {
+        if (rut == null) {
+            return false;
+        }
+        rut = rut.trim();
+
+        // Debe contener un guion (-)
+        if (!rut.contains("-")) {
+            return false;
+        }
+
+        // Separar el número antes del guion y el dígito verificador después del guion
+        String[] partes = rut.split("-");
+        if (partes.length != 2) {
+            return false;
+        }
+
+        String numero = partes[0];
+        String dv = partes[1];
+
+        // El número debe tener 7 u 8 dígitos y ser numérico
+        if (numero.length() < 7 || numero.length() > 8) {
+            return false;
+        }
+        try {
+            Integer.parseInt(numero);
+        } catch (NumberFormatException e) {
+            return false;
+        }
+
+        if (dv.length() != 1) {
+            return false;
+        }
+        if (dv.equalsIgnoreCase("K")) {
+            return true;
+        }
+        try {
+            Integer.parseInt(dv);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
         }
     }
 

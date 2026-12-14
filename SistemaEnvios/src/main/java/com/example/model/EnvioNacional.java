@@ -1,12 +1,12 @@
 package com.example.model;
 
-public class EnvioNacional extends Envio{
+public class EnvioNacional extends Envio {
 
     public static final String TIPO = "Nacional";
 
     // atributos
     private String regionDestino;
-    private boolean tipoServicio;
+    private boolean tipoServicio; // true = Exprés, false = Estándar
 
     // constructores
     public EnvioNacional() {
@@ -14,7 +14,7 @@ public class EnvioNacional extends Envio{
 
     public EnvioNacional(String regionDestino, boolean tipoServicio, String codigo, String destinatario, double peso) {
         super(codigo, destinatario, peso);
-        this.regionDestino = regionDestino;
+        setRegionDestino(regionDestino);
         this.tipoServicio = tipoServicio;
     }
 
@@ -24,21 +24,27 @@ public class EnvioNacional extends Envio{
     }
 
     public void setRegionDestino(String regionDestino) {
-        this.regionDestino = regionDestino;
+        if (regionDestino == null || regionDestino.trim().isEmpty()) {
+            throw new IllegalArgumentException("La región de destino no puede estar vacía.");
+        }
+        this.regionDestino = regionDestino.trim();
     }
 
-    public boolean getTipoServicio() { return tipoServicio; }
+    public boolean getTipoServicio() {
+        return tipoServicio;
+    }
 
-    public void setTipoServicio(boolean tipoServicio) { this.tipoServicio = tipoServicio; }
+    public void setTipoServicio(boolean tipoServicio) {
+        this.tipoServicio = tipoServicio;
+    }
 
-    //toString
+    // toString
     @Override
     public String toString() {
-        return super.toString() + "EnvioNacional{" + "regionDestino=" + regionDestino + "tipoServicio=" + tipoServicio +'}';
+        return super.toString() + " EnvioNacional{" + "regionDestino=" + regionDestino + ", tipoServicio=" + (tipoServicio ? "Exprés" : "Estándar") + '}';
     }
 
-    // implementacion del metodo abstracto
-
+    // implementación del método abstracto
     @Override
     public String getTipo() {
         return TIPO;
@@ -47,12 +53,15 @@ public class EnvioNacional extends Envio{
     @Override
     public double calcularcosto() {
         double precio = peso * 1500;
+        if (tipoServicio) {
+            precio = precio * 1.20; // Recargo 20% por servicio Exprés
+        }
         return precio;
     }
 
     @Override
     public void mostrarEstado() {
-        System.out.println("Estado del envio: Registrado");
+        System.out.println("Estado del envío nacional " + getCodigo() + ": " + getEstado());
     }
 
     @Override
@@ -62,10 +71,8 @@ public class EnvioNacional extends Envio{
         System.out.println("Peso: " + peso);
         System.out.println("Tipo de envio: " + TIPO);
         System.out.println("Destino: " + regionDestino);
-        // SI EL TIPO DE SERVICIO ES VERDADERO ENTONCES ES ESTANDAR, DE LO CONTRARIO ES EXPRES.
-        System.out.println("Tipo de Servicio: " +  (tipoServicio ? "Estandar":"Expres"));
+        System.out.println("Tipo de Servicio: " + (tipoServicio ? "Exprés" : "Estándar"));
         System.out.println("Costo total: " + calcularcosto());
         mostrarEstado();
     }
-
 }

@@ -1,20 +1,20 @@
 package com.example.model;
 
-public class EnvioInternacional extends Envio{
+public class EnvioInternacional extends Envio {
 
     public static final String TIPO = "Internacional";
 
-    //Atributos
+    // Atributos
     private String paisDestino;
-    private boolean modoEnvio;
+    private boolean modoEnvio; // true = Aéreo, false = Marítimo
 
-    //constructores
+    // Constructores
     public EnvioInternacional() {
     }
 
     public EnvioInternacional(String paisDestino, boolean modoEnvio, String codigo, String destinatario, double peso) {
         super(codigo, destinatario, peso);
-        this.paisDestino = paisDestino;
+        setPaisDestino(paisDestino);
         this.modoEnvio = modoEnvio;
     }
 
@@ -24,21 +24,27 @@ public class EnvioInternacional extends Envio{
     }
 
     public void setPaisDestino(String paisDestino) {
-        this.paisDestino = paisDestino;
+        if (paisDestino == null || paisDestino.trim().isEmpty()) {
+            throw new IllegalArgumentException("El país de destino no puede estar vacío.");
+        }
+        this.paisDestino = paisDestino.trim();
     }
 
-    public boolean getModoEnvio() { return modoEnvio; }
+    public boolean getModoEnvio() {
+        return modoEnvio;
+    }
 
-    public void setModoEnvio(boolean modoEnvio) { this.modoEnvio = modoEnvio; }
+    public void setModoEnvio(boolean modoEnvio) {
+        this.modoEnvio = modoEnvio;
+    }
 
-    //toString
+    // toString
     @Override
     public String toString() {
-        return "EnvioInternacional{" + "paisDestino=" + paisDestino + "modoEnvio=" + modoEnvio + '}';
+        return super.toString() + " EnvioInternacional{" + "paisDestino=" + paisDestino + ", modoEnvio=" + (modoEnvio ? "Aéreo" : "Marítimo") + '}';
     }
 
-    // metodoAbstract
-
+    // Métodos abstractos e interfaz Rastreable
     @Override
     public String getTipo() {
         return TIPO;
@@ -47,12 +53,15 @@ public class EnvioInternacional extends Envio{
     @Override
     public double calcularcosto() {
         double precio = peso * 5000;
+        if (modoEnvio) {
+            precio = precio * 1.30; // Recargo 30% por envío Aéreo
+        }
         return precio;
     }
 
     @Override
     public void mostrarEstado() {
-        System.out.println("Estado del envio: Registrado");
+        System.out.println("Estado del envío internacional " + getCodigo() + ": " + getEstado());
     }
 
     @Override
@@ -62,10 +71,8 @@ public class EnvioInternacional extends Envio{
         System.out.println("Peso: " + peso);
         System.out.println("Tipo de envio: " + TIPO);
         System.out.println("Destino: " + paisDestino);
-        // SI EL MODO DE ENVIO ES VERDADERO ENTONCES ES AEREO, DE LO CONTRARIO ES MARITIMO.
-        System.out.println("Modo de envío: " +  (modoEnvio ? "Aereo":"Maritimo"));
+        System.out.println("Modo de envío: " + (modoEnvio ? "Aéreo" : "Marítimo"));
         System.out.println("Costo total: " + calcularcosto());
         mostrarEstado();
     }
-
 }

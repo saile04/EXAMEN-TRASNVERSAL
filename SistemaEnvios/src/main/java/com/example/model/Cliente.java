@@ -15,24 +15,27 @@ public class Cliente {
     }
 
     public Cliente(String rut, String nombre, String apellido) {
-        this.rut = rut;
-        this.nombre = nombre;
-        this.apellido = apellido;
+        setRut(rut);
+        setNombre(nombre);
+        setApellido(apellido);
         this.enviosAsociados = new ArrayList<>();
     }
 
     public Cliente(String rut, String nombre, String apellido, List<Envio> enviosAsociados) {
-        this.rut = rut;
-        this.nombre = nombre;
-        this.apellido = apellido;
+        setRut(rut);
+        setNombre(nombre);
+        setApellido(apellido);
         this.enviosAsociados = (enviosAsociados != null) ? enviosAsociados : new ArrayList<>();
     }
 
-    //metodo para asociar envio con limite de 5
+    // Método para asociar envío con límite de 5 (Regla R2)
     public void agregarEnvio(Envio envio) {
+        if (envio == null) {
+            throw new IllegalArgumentException("El envío a asociar no puede ser nulo.");
+        }
         if (this.enviosAsociados.size() >= 5) {
             throw new IllegalArgumentException(
-                    "Solicitud de envío rechazada, el cliente con el RUT “" + this.rut + "” ya cuenta con 5 envíos asociados."
+                    "Solicitud de envío rechazada, el cliente con el RUT \"" + this.rut + "\" ya cuenta con 5 envíos asociados."
             );
         }
         this.enviosAsociados.add(envio);
@@ -44,7 +47,10 @@ public class Cliente {
     }
 
     public void setRut(String rut) {
-        this.rut = rut;
+        if (rut == null || rut.trim().isEmpty()) {
+            throw new IllegalArgumentException("El RUT del cliente no puede estar vacío.");
+        }
+        this.rut = rut.trim();
     }
 
     public String getNombre() {
@@ -52,7 +58,10 @@ public class Cliente {
     }
 
     public void setNombre(String nombre) {
-        this.nombre = nombre;
+        if (nombre == null || nombre.trim().isEmpty()) {
+            throw new IllegalArgumentException("El nombre del cliente no puede estar vacío.");
+        }
+        this.nombre = nombre.trim();
     }
 
     public String getApellido() {
@@ -60,7 +69,10 @@ public class Cliente {
     }
 
     public void setApellido(String apellido) {
-        this.apellido = apellido;
+        if (apellido == null || apellido.trim().isEmpty()) {
+            throw new IllegalArgumentException("El apellido del cliente no puede estar vacío.");
+        }
+        this.apellido = apellido.trim();
     }
 
     public List<Envio> getEnviosAsociados() {
@@ -68,7 +80,7 @@ public class Cliente {
     }
 
     public void setEnviosAsociados(List<Envio> enviosAsociados) {
-        this.enviosAsociados = enviosAsociados;
+        this.enviosAsociados = (enviosAsociados != null) ? enviosAsociados : new ArrayList<>();
     }
 
     @Override

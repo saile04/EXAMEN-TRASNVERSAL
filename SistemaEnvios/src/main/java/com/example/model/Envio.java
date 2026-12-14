@@ -1,6 +1,6 @@
 package com.example.model;
 
-public abstract class Envio implements Rastreable{
+public abstract class Envio implements Rastreable {
 
     // atributos
     protected String codigo, destinatario, estado;
@@ -12,16 +12,22 @@ public abstract class Envio implements Rastreable{
     }
 
     public Envio(String codigo, String destinatario, double peso) {
-        this.codigo = codigo;
-        this.destinatario = destinatario;
-        this.peso = peso;
+        setCodigo(codigo);
+        setDestinatario(destinatario);
+        setPeso(peso);
         this.estado = "Registrado";
     }
 
     // getters and setters
+    public String getCodigo() {
+        return codigo;
+    }
 
     public void setCodigo(String codigo) {
-        this.codigo = codigo;
+        if (codigo == null || codigo.trim().isEmpty()) {
+            throw new IllegalArgumentException("El código del envío no puede estar vacío.");
+        }
+        this.codigo = codigo.trim();
     }
 
     public String getDestinatario() {
@@ -29,7 +35,10 @@ public abstract class Envio implements Rastreable{
     }
 
     public void setDestinatario(String destinatario) {
-        this.destinatario = destinatario;
+        if (destinatario == null || destinatario.trim().isEmpty()) {
+            throw new IllegalArgumentException("El RUT del destinatario no puede estar vacío.");
+        }
+        this.destinatario = destinatario.trim();
     }
 
     public double getPeso() {
@@ -37,11 +46,13 @@ public abstract class Envio implements Rastreable{
     }
 
     public void setPeso(double peso) {
+        if (peso <= 0) {
+            throw new IllegalArgumentException("El peso debe ser mayor a 0 kg.");
+        }
+        if (peso > 500) {
+            throw new IllegalArgumentException("El peso no puede exceder los 500 kg.");
+        }
         this.peso = peso;
-    }
-
-    public String getCodigo() {
-        return codigo;
     }
 
     public String getEstado() {
@@ -52,19 +63,17 @@ public abstract class Envio implements Rastreable{
         this.estado = estado;
     }
 
-    //toString
+    // toString
     @Override
     public String toString() {
-        return "Envio{" + "codigo=" + codigo + ", destinatario=" + destinatario + ", peso=" + peso + '}';
+        return "Envio{" + "codigo=" + codigo + ", destinatario=" + destinatario + ", peso=" + peso + ", estado=" + estado + '}';
     }
 
-    // metodos abstractos
-
+    // métodos abstractos
     /** @return tipo: "Nacional" o "Internacional". */
     public abstract String getTipo();
 
     public abstract double calcularcosto();
+
     public abstract void mostrarDatos();
-
-
 }
