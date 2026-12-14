@@ -6,13 +6,13 @@ public class EnvioNacional extends Envio {
 
     // atributos
     private String regionDestino;
-    private boolean tipoServicio; // true = Exprés, false = Estándar
+    private String tipoServicio;
 
     // constructores
     public EnvioNacional() {
     }
 
-    public EnvioNacional(String regionDestino, boolean tipoServicio, String codigo, String destinatario, double peso) {
+    public EnvioNacional(String regionDestino, String tipoServicio, String codigo, String destinatario, double peso) {
         super(codigo, destinatario, peso);
         setRegionDestino(regionDestino);
         this.tipoServicio = tipoServicio;
@@ -30,18 +30,18 @@ public class EnvioNacional extends Envio {
         this.regionDestino = regionDestino.trim();
     }
 
-    public boolean getTipoServicio() {
+    public String getTipoServicio() {
         return tipoServicio;
     }
 
-    public void setTipoServicio(boolean tipoServicio) {
+    public void setTipoServicio(String tipoServicio) {
         this.tipoServicio = tipoServicio;
     }
 
     // toString
     @Override
     public String toString() {
-        return super.toString() + " EnvioNacional{" + "regionDestino=" + regionDestino + ", tipoServicio=" + (tipoServicio ? "Exprés" : "Estándar") + '}';
+        return super.toString() + " EnvioNacional{" + "regionDestino=" + regionDestino + ", tipoServicio=" + tipoServicio + '}';
     }
 
     // implementación del método abstracto
@@ -53,7 +53,7 @@ public class EnvioNacional extends Envio {
     @Override
     public double calcularcosto() {
         double precio = peso * 1500;
-        if (tipoServicio) {
+        if (tipoServicio.equals("Exprés")) {
             precio = precio * 1.20; // Recargo 20% por servicio Exprés
         }
         return precio;
@@ -71,7 +71,7 @@ public class EnvioNacional extends Envio {
         System.out.println("Peso: " + peso);
         System.out.println("Tipo de envio: " + TIPO);
         System.out.println("Destino: " + regionDestino);
-        System.out.println("Tipo de Servicio: " + (tipoServicio ? "Exprés" : "Estándar"));
+        System.out.println("Tipo de Servicio: " + tipoServicio);
         System.out.println("Costo total: " + calcularcosto());
         mostrarEstado();
     }

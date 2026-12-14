@@ -72,9 +72,9 @@ public class EnvioFormController {
         colServicio.setCellValueFactory(c -> {
             Envio e = c.getValue();
             if (e instanceof EnvioNacional nac) {
-                return new SimpleStringProperty(nac.getTipoServicio() ? "Exprés" : "Estándar");
+                return new SimpleStringProperty(nac.getTipoServicio());
             } else if (e instanceof EnvioInternacional inter) {
-                return new SimpleStringProperty(inter.getModoEnvio() ? "Aéreo" : "Marítimo");
+                return new SimpleStringProperty(inter.getModoEnvio());
             }
             return new SimpleStringProperty("");
         });
@@ -125,12 +125,6 @@ public class EnvioFormController {
             String rut = envio.getDestinatario();
             if (!esRutValido(rut)) {
                 mostrarError("RUT inválido. Formato esperado: 12345678-9 o 12345678-K.");
-                return;
-            }
-
-            // 2. Validar que el cliente exista en la base de datos
-            if (clienteDao.buscarPorRut(rut) == null) {
-                mostrarError("No existe un cliente registrado con el RUT " + rut + ".");
                 return;
             }
 
@@ -221,14 +215,14 @@ public class EnvioFormController {
             if (cmbTipoServicio.getValue() == null) {
                 throw new IllegalArgumentException("Seleccione el tipo de servicio (Estándar o Exprés).");
             }
-            boolean esExpres = "Exprés".equals(cmbTipoServicio.getValue());
+            String esExpres = String.valueOf("Exprés".equals(cmbTipoServicio.getValue()));
             return new EnvioNacional(txtRegion.getText().trim(), esExpres, codigo, destinatario, peso);
         }
 
         if (cmbModoEnvio.getValue() == null) {
             throw new IllegalArgumentException("Seleccione el modo de envío (Aéreo o Marítimo).");
         }
-        boolean esAereo = "Aéreo".equals(cmbModoEnvio.getValue());
+        String esAereo = String.valueOf("Aéreo".equals(cmbModoEnvio.getValue()));
         return new EnvioInternacional(txtPais.getText().trim(), esAereo, codigo, destinatario, peso);
     }
 
@@ -242,11 +236,11 @@ public class EnvioFormController {
 
         if (envio instanceof EnvioNacional envioNacional) {
             txtRegion.setText(envioNacional.getRegionDestino());
-            cmbTipoServicio.setValue(envioNacional.getTipoServicio() ? "Exprés" : "Estándar");
+            cmbTipoServicio.setValue(envioNacional.getTipoServicio());
             txtPais.clear();
         } else if (envio instanceof EnvioInternacional envioInternacional) {
             txtPais.setText(envioInternacional.getPaisDestino());
-            cmbModoEnvio.setValue(envioInternacional.getModoEnvio() ? "Aéreo" : "Marítimo");
+            cmbModoEnvio.setValue(envioInternacional.getModoEnvio());
             txtRegion.clear();
         }
 
@@ -401,7 +395,7 @@ public class EnvioFormController {
                     return;
                 }
 
-                boolean esExpres = "Exprés".equalsIgnoreCase(tipoServicio);
+                String esExpres = String.valueOf("Exprés".equalsIgnoreCase(tipoServicio));
                 envioModificado = new EnvioNacional(region, esExpres, codigo, rutCliente, peso);
 
             } else if (EnvioInternacional.TIPO.equals(tipoEnvio)) {
@@ -417,7 +411,7 @@ public class EnvioFormController {
                     return;
                 }
 
-                boolean esAereo = "Aéreo".equalsIgnoreCase(modoEnvio);
+                String esAereo = String.valueOf("Aéreo".equalsIgnoreCase(modoEnvio));
                 envioModificado = new EnvioInternacional(pais, esAereo, codigo, rutCliente, peso);
             }
 

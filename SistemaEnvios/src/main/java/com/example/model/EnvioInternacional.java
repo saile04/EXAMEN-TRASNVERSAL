@@ -6,13 +6,13 @@ public class EnvioInternacional extends Envio {
 
     // Atributos
     private String paisDestino;
-    private boolean modoEnvio; // true = Aéreo, false = Marítimo
+    private String modoEnvio;
 
     // Constructores
     public EnvioInternacional() {
     }
 
-    public EnvioInternacional(String paisDestino, boolean modoEnvio, String codigo, String destinatario, double peso) {
+    public EnvioInternacional(String paisDestino, String modoEnvio, String codigo, String destinatario, double peso) {
         super(codigo, destinatario, peso);
         setPaisDestino(paisDestino);
         this.modoEnvio = modoEnvio;
@@ -30,18 +30,18 @@ public class EnvioInternacional extends Envio {
         this.paisDestino = paisDestino.trim();
     }
 
-    public boolean getModoEnvio() {
+    public String getModoEnvio() {
         return modoEnvio;
     }
 
-    public void setModoEnvio(boolean modoEnvio) {
+    public void setModoEnvio(String modoEnvio) {
         this.modoEnvio = modoEnvio;
     }
 
     // toString
     @Override
     public String toString() {
-        return super.toString() + " EnvioInternacional{" + "paisDestino=" + paisDestino + ", modoEnvio=" + (modoEnvio ? "Aéreo" : "Marítimo") + '}';
+        return super.toString() + " EnvioInternacional{" + "paisDestino=" + paisDestino + ", modoEnvio=" + modoEnvio + '}';
     }
 
     // Métodos abstractos e interfaz Rastreable
@@ -53,7 +53,7 @@ public class EnvioInternacional extends Envio {
     @Override
     public double calcularcosto() {
         double precio = peso * 5000;
-        if (modoEnvio) {
+        if (modoEnvio.equals("Aéreo")) {
             precio = precio * 1.30; // Recargo 30% por envío Aéreo
         }
         return precio;
@@ -71,7 +71,7 @@ public class EnvioInternacional extends Envio {
         System.out.println("Peso: " + peso);
         System.out.println("Tipo de envio: " + TIPO);
         System.out.println("Destino: " + paisDestino);
-        System.out.println("Modo de envío: " + (modoEnvio ? "Aéreo" : "Marítimo"));
+        System.out.println("Modo de envío: " + modoEnvio);
         System.out.println("Costo total: " + calcularcosto());
         mostrarEstado();
     }

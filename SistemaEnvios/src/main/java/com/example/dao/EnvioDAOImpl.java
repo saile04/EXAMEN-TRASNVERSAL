@@ -31,7 +31,7 @@ public class EnvioDAOImpl implements EnvioDAO {
                 if (rs.getInt("id_tipo") == TIPO_NACIONAL) {
                     envio = new EnvioNacional(
                             rs.getString("regionDestino"),
-                            rs.getBoolean("tipoServicio"),
+                            rs.getString("tipoServicio"),
                             rs.getString("codigo"),
                             rs.getString("destinatario"),
                             rs.getDouble("peso")
@@ -39,7 +39,7 @@ public class EnvioDAOImpl implements EnvioDAO {
                 } else {
                     envio = new EnvioInternacional(
                             rs.getString("paisDestino"),
-                            rs.getBoolean("modoEnvio"),
+                            rs.getString("modoEnvio"),
                             rs.getString("codigo"),
                             rs.getString("destinatario"),
                             rs.getDouble("peso")
@@ -74,14 +74,14 @@ public class EnvioDAOImpl implements EnvioDAO {
 
             if (envio instanceof EnvioNacional envioNacional) {
                 ps.setString(6, envioNacional.getRegionDestino());
-                ps.setBoolean(7, envioNacional.getTipoServicio());
+                ps.setString(7, envioNacional.getTipoServicio());
                 ps.setNull(8, Types.VARCHAR);
                 ps.setNull(9, Types.BOOLEAN);
             } else if (envio instanceof EnvioInternacional envioInternacional) {
                 ps.setNull(6, Types.VARCHAR);
                 ps.setNull(7, Types.BOOLEAN);
                 ps.setString(8, envioInternacional.getPaisDestino());
-                ps.setBoolean(9, envioInternacional.getModoEnvio());
+                ps.setString(9, envioInternacional.getModoEnvio());
             }
 
             ps.executeUpdate();
@@ -107,14 +107,14 @@ public class EnvioDAOImpl implements EnvioDAO {
 
             if (envio instanceof EnvioNacional envioNacional) {
                 ps.setString(4, envioNacional.getRegionDestino());
-                ps.setBoolean(5, envioNacional.getTipoServicio());
+                ps.setString(5, envioNacional.getTipoServicio());
                 ps.setNull(6, Types.VARCHAR);
                 ps.setNull(7, Types.BOOLEAN);
             } else if (envio instanceof EnvioInternacional envioInternacional) {
                 ps.setNull(4, Types.VARCHAR);
                 ps.setNull(5, Types.BOOLEAN);
                 ps.setString(6, envioInternacional.getPaisDestino());
-                ps.setBoolean(7, envioInternacional.getModoEnvio());
+                ps.setString(7, envioInternacional.getModoEnvio());
             }
 
             ps.setString(8, envio.getCodigo());
